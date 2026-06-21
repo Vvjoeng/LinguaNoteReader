@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LinguaNote Quiet Paper V3</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #fbf8f3;
+        --paper-2: #f5f0e9;
+        --ink: #24241f;
+        --muted: #777a73;
+        --line: rgba(80, 75, 65, 0.14);
+        --sage: #a8b8aa;
+        --sage-deep: #5d7566;
+        --powder-blue: #bccbd3;
+        --dusty-pink: #d9beb9;
+        --lavender: #c9c1d8;
+        --tea: #d7d0a5;
+        --shadow: 0 26px 72px rgba(72, 70, 60, 0.14);
+        --display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+        --read: "Literata", "Source Han Serif SC", "Noto Serif SC", "Songti SC", Georgia, serif;
+        --ui: "Avenir Next", "Optima", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        color: var(--ink);
+        font-family: var(--ui);
+        background:
+          radial-gradient(circle at 12% 12%, rgba(217, 190, 185, 0.28), transparent 30%),
+          radial-gradient(circle at 80% 9%, rgba(188, 203, 211, 0.35), transparent 28%),
+          radial-gradient(circle at 56% 92%, rgba(201, 193, 216, 0.22), transparent 32%),
+          linear-gradient(135deg, #f8f1e9 0%, #eef4ef 50%, #f8f4ee 100%);
+      }
+
+      .board {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 36px 32px 52px;
+      }
+
+      .intro {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 32px;
+        margin-bottom: 28px;
+      }
+
+      .eyebrow {
+        color: #7a8175;
+        font-size: 11px;
+        font-weight: 560;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 8px 0 0;
+        font-family: var(--display);
+        font-size: 46px;
+        font-weight: 420;
+        line-height: 1;
+        letter-spacing: 0;
+      }
+
+      .intro p {
+        max-width: 570px;
+        margin: 0;
+        color: #6f756d;
+        font-size: 15px;
+        font-weight: 360;
+        line-height: 1.8;
+      }
+
+      .screens {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+      }
+
+      .panel-title {
+        margin: 0 0 12px;
+      }
+
+      .panel-title h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 560;
+      }
+
+      .panel-title p {
+        margin: 5px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 360;
+        line-height: 1.6;
+      }
+
+      .phone {
+        position: relative;
+        overflow: hidden;
+        width: min(100%, 390px);
+        aspect-ratio: 390 / 844;
+        margin: 0 auto;
+        border: 1px solid rgba(76, 75, 65, 0.14);
+        border-radius: 34px;
+        background: var(--paper);
+        box-shadow: var(--shadow);
+      }
+
+      .phone::before {
+        content: "";
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        z-index: 4;
+        width: 84px;
+        height: 23px;
+        border-radius: 999px;
+        transform: translateX(-50%);
+        background: #30312e;
+      }
+
+      .screen {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 52px 18px 18px;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.32), transparent 190px),
+          var(--paper);
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 44px;
+      }
+
+      .topbar strong {
+        font-size: 15px;
+        font-weight: 520;
+      }
+
+      .date {
+        color: #809086;
+        font-size: 12px;
+        font-weight: 480;
+      }
+
+      .icon-button {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        color: #414840;
+      }
+
+      .icon {
+        display: block;
+        width: 19px;
+        height: 19px;
+      }
+
+      .hero-copy {
+        margin: 14px 0 18px;
+      }
+
+      .hero-copy h3,
+      .library-title h3 {
+        margin: 0;
+        font-family: var(--display);
+        font-size: 34px;
+        font-weight: 420;
+        line-height: 1.08;
+      }
+
+      .hero-copy p {
+        margin: 10px 0 0;
+        color: #6f786f;
+        font-size: 14px;
+        font-weight: 360;
+        line-height: 1.65;
+      }
+
+      .continue-card,
+      .notebook,
+      .note-card,
+      .reader-card,
+      .annotation-sheet {
+        border: 1px solid var(--line);
+        background: rgba(255, 253, 248, 0.78);
+      }
+
+      .continue-card {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 13px;
+        align-items: end;
+        padding: 18px;
+        border-radius: 14px;
+      }
+
+      .continue-card h4 {
+        margin: 0;
+        font-family: var(--read);
+        font-size: 20px;
+        font-weight: 520;
+        line-height: 1.18;
+      }
+
+      .continue-card p,
+      .article-row span,
+      .notebook span,
+      .note-meta,
+      .annotation-sheet p {
+        color: #737b73;
+        font-size: 12px;
+        font-weight: 340;
+      }
+
+      .continue-card p {
+        margin: 8px 0 0;
+        line-height: 1.55;
+      }
+
+      .progress {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 999px;
+        background: conic-gradient(var(--sage-deep) 0 63%, #e5dfd5 63% 100%);
+        color: var(--sage-deep);
+        font-size: 12px;
+        font-weight: 560;
+      }
+
+      .progress span {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: inherit;
+        background: #fffaf2;
+      }
+
+      .list {
+        display: grid;
+        margin-top: 14px;
+      }
+
+      .article-row {
+        padding: 15px 0;
+        border-bottom: 1px solid rgba(80, 75, 65, 0.12);
+      }
+
+      .article-row strong {
+        display: block;
+        font-family: var(--read);
+        font-size: 18px;
+        font-weight: 520;
+        line-height: 1.32;
+      }
+
+      .article-row span {
+        display: block;
+        margin-top: 6px;
+      }
+
+      .tabbar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        min-height: 62px;
+        margin-top: auto;
+        padding: 6px;
+        border: 1px solid rgba(84, 87, 74, 0.14);
+        border-radius: 24px;
+        background: rgba(255, 253, 248, 0.88);
+      }
+
+      .tab {
+        display: grid;
+        place-items: center;
+        gap: 3px;
+        min-width: 0;
+        color: #3d443d;
+        font-size: 11px;
+        font-weight: 500;
+      }
+
+      .tab .icon {
+        width: 18px;
+        height: 18px;
+      }
+
+      .tab.is-active {
+        border-radius: 18px;
+        background: #e7eee6;
+        color: var(--sage-deep);
+      }
+
+      .library-screen .screen {
+        background:
+          linear-gradient(90deg, rgba(168, 184, 170, 0.20) 0 10px, transparent 10px),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.24), transparent 190px),
+          #f8f3eb;
+      }
+
+      .library-title {
+        display: grid;
+        gap: 12px;
+        margin: 13px 0 16px;
+      }
+
+      .search-pill {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 44px;
+        padding: 0 14px;
+        border: 1px solid rgba(80, 75, 65, 0.13);
+        border-radius: 999px;
+        background: rgba(255, 253, 248, 0.7);
+        color: #7a827b;
+        font-size: 13px;
+        font-weight: 340;
+      }
+
+      .shelf {
+        display: grid;
+        gap: 12px;
+      }
+
+      .notebook {
+        display: grid;
+        grid-template-columns: 9px 1fr auto;
+        align-items: center;
+        min-height: 72px;
+        overflow: hidden;
+        border-radius: 14px;
+      }
+
+      .spine {
+        align-self: stretch;
+        background: var(--sage);
+      }
+
+      .notebook:nth-child(2) .spine {
+        background: var(--powder-blue);
+      }
+
+      .notebook:nth-child(3) .spine {
+        background: var(--dusty-pink);
+      }
+
+      .notebook-body {
+        min-width: 0;
+        padding: 13px 14px;
+      }
+
+      .notebook strong {
+        display: block;
+        font-size: 16px;
+        font-weight: 540;
+      }
+
+      .notebook span {
+        display: block;
+        margin-top: 5px;
+      }
+
+      .count {
+        margin-right: 14px;
+        color: #788479;
+        font-family: var(--display);
+        font-size: 27px;
+        font-weight: 420;
+      }
+
+      .note-card {
+        margin-top: 16px;
+        padding: 16px;
+        border-radius: 14px;
+      }
+
+      .note-card p {
+        margin: 0;
+        color: #33342f;
+        font-family: var(--read);
+        font-size: 17px;
+        font-weight: 420;
+        line-height: 1.58;
+      }
+
+      .note-meta {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 13px;
+      }
+
+      .reader-screen .screen {
+        background:
+          linear-gradient(180deg, rgba(236, 232, 241, 0.62), transparent 230px),
+          #fbf8f3;
+      }
+
+      .reader-card {
+        margin-top: 12px;
+        padding: 22px 18px;
+        border-radius: 14px;
+      }
+
+      .reader-card h3 {
+        margin: 0 0 14px;
+        font-family: var(--display);
+        font-size: 28px;
+        font-weight: 420;
+        line-height: 1.12;
+      }
+
+      .reader-card p {
+        margin: 0;
+        color: #31342f;
+        font-family: var(--read);
+        font-size: 17px;
+        font-weight: 420;
+        line-height: 1.82;
+      }
+
+      mark {
+        padding: 0 3px;
+        border-radius: 4px;
+        background: #ede3b6;
+        color: inherit;
+      }
+
+      .annotation-sheet {
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        bottom: 94px;
+        padding: 16px;
+        border-radius: 22px;
+        box-shadow: 0 18px 50px rgba(72, 70, 60, 0.13);
+      }
+
+      .sheet-handle {
+        width: 44px;
+        height: 4px;
+        margin: 0 auto 14px;
+        border-radius: 999px;
+        background: #cfd6d0;
+      }
+
+      .annotation-sheet h4 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 540;
+      }
+
+      .annotation-sheet p {
+        margin: 8px 0 13px;
+        line-height: 1.58;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        min-height: 34px;
+        padding: 8px 11px;
+        border-radius: 999px;
+        background: #e9f0e8;
+        color: #5c7566;
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .chip:nth-child(2) {
+        background: #eeeeef;
+        color: #70748b;
+      }
+
+      .chip:nth-child(3) {
+        background: #f3e7e5;
+        color: #856b68;
+      }
+
+      @media (max-width: 1100px) {
+        .screens {
+          grid-template-columns: 1fr;
+        }
+
+        .intro {
+          display: block;
+        }
+
+        .intro p {
+          margin-top: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="board">
+      <section class="intro">
+        <div>
+          <div class="eyebrow">LinguaNote Reader</div>
+          <h1>Quiet Paper V3</h1>
+        </div>
+        <p>更文艺的 Quiet Paper：系统 UI 字体降低字重，标题像书刊页眉，莫兰迪粉、蓝、绿、紫只作为轻柔提示色，整体仍保持可读和安静。</p>
+      </section>
+
+      <section class="screens">
+        <article>
+          <div class="panel-title">
+            <h2>文章首页</h2>
+            <p>系统文字更轻，卡片边界更淡，继续阅读像夹在纸页中的书签。</p>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <header class="topbar">
+                <div>
+                  <div class="date">6 月 20 日 星期六</div>
+                  <strong>文章</strong>
+                </div>
+                <div class="icon-button" aria-label="搜索">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                </div>
+              </header>
+              <section class="hero-copy">
+                <h3>继续你的阅读节奏</h3>
+                <p>少一点界面声音，多一点文字呼吸。</p>
+              </section>
+              <section class="continue-card">
+                <div>
+                  <h4>The Design of Everyday Words</h4>
+                  <p>上次读到 18 分钟处，已保存 7 条标注。</p>
+                </div>
+                <div class="progress"><span>63%</span></div>
+              </section>
+              <div class="list">
+                <div class="article-row">
+                  <strong>How Language Shapes Attention</strong>
+                  <span>英语 · 12 分钟 · 3 个难词</span>
+                </div>
+                <div class="article-row">
+                  <strong>城市杂志里的自然表达</strong>
+                  <span>中文 · 已收藏 · 杂志表达</span>
+                </div>
+                <div class="article-row">
+                  <strong>Notes on Slow Reading</strong>
+                  <span>英语 · 已归档 · 5 条摘录</span>
+                </div>
+              </div>
+              <nav class="tabbar" aria-label="主导航">
+                <div class="tab is-active"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5V5.8A2.8 2.8 0 0 1 6.8 3H20v16H6.8A2.8 2.8 0 0 0 4 21.8"/><path d="M8 7h8"/></svg><span>文章</span></div>
+                <div class="tab"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg><span>笔记</span></div>
+                <div class="tab"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="8"/></svg><span>搜索</span></div>
+                <div class="tab"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 10v6m11-11h-6M7 12H1"/></svg><span>设置</span></div>
+              </nav>
+            </div>
+          </div>
+        </article>
+
+        <article class="library-screen">
+          <div class="panel-title">
+            <h2>笔记本</h2>
+            <p>书脊保留，但用粉、蓝、绿三种低饱和色，像薄册和便签。</p>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <header class="topbar">
+                <strong>笔记本</strong>
+                <div class="icon-button" aria-label="新建笔记本">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+                </div>
+              </header>
+              <section class="library-title">
+                <h3>你的语言资料库</h3>
+                <div class="search-pill">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                  搜索摘录、标签或来源
+                </div>
+              </section>
+              <section class="shelf">
+                <div class="notebook">
+                  <div class="spine"></div>
+                  <div class="notebook-body">
+                    <strong>好句摘录</strong>
+                    <span>来自 14 篇文章 · 置顶</span>
+                  </div>
+                  <div class="count">42</div>
+                </div>
+                <div class="notebook">
+                  <div class="spine"></div>
+                  <div class="notebook-body">
+                    <strong>听力难词</strong>
+                    <span>待复习 9 个 · 今日新增 3 个</span>
+                  </div>
+                  <div class="count">31</div>
+                </div>
+                <div class="notebook">
+                  <div class="spine"></div>
+                  <div class="notebook-body">
+                    <strong>杂志表达</strong>
+                    <span>按主题归档 · 5 个标签</span>
+                  </div>
+                  <div class="count">18</div>
+                </div>
+              </section>
+              <section class="note-card">
+                <p>“A sentence becomes useful when it survives outside the article.”</p>
+                <div class="note-meta">
+                  <span>来自 Notes on Slow Reading</span>
+                  <span>摘录</span>
+                </div>
+              </section>
+              <nav class="tabbar" aria-label="主导航">
+                <div class="tab"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5V5.8A2.8 2.8 0 0 1 6.8 3H20v16H6.8A2.8 2.8 0 0 0 4 21.8"/><path d="M8 7h8"/></svg><span>文章</span></div>
+                <div class="tab is-active"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg><span>笔记</span></div>
+                <div class="tab"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="8"/></svg><span>搜索</span></div>
+                <div class="tab"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 10v6m11-11h-6M7 12H1"/></svg><span>设置</span></div>
+              </nav>
+            </div>
+          </div>
+        </article>
+
+        <article class="reader-screen">
+          <div class="panel-title">
+            <h2>阅读标注</h2>
+            <p>紫调只在阅读页背景里轻轻出现，底部抽屉像一张半透明纸笺。</p>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <header class="topbar">
+                <div class="icon-button" aria-label="返回">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 18-6-6 6-6"/></svg>
+                </div>
+                <strong>阅读</strong>
+                <div class="icon-button" aria-label="更多">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                </div>
+              </header>
+              <article class="reader-card">
+                <h3>How Language Shapes Attention</h3>
+                <p>Reading in another language is less about speed and more about noticing. A phrase becomes memorable when it <mark>changes the way a sentence moves</mark>, and the margin keeps that moment alive.</p>
+              </article>
+              <section class="annotation-sheet">
+                <div class="sheet-handle"></div>
+                <h4>已选中：changes the way a sentence moves</h4>
+                <p>保存到笔记本，或标记为表达/难词/待复习。操作集中在底部抽屉，避免打断阅读。</p>
+                <div class="chips">
+                  <span class="chip">好句摘录</span>
+                  <span class="chip">表达</span>
+                  <span class="chip">待复习</span>
+                </div>
+              </section>
+              <nav class="tabbar" aria-label="主导航">
+                <div class="tab is-active"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5V5.8A2.8 2.8 0 0 1 6.8 3H20v16H6.8A2.8 2.8 0 0 0 4 21.8"/><path d="M8 7h8"/></svg><span>文章</span></div>
+                <div class="tab"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg><span>笔记</span></div>
+                <div class="tab"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="8"/></svg><span>搜索</span></div>
+                <div class="tab"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 10v6m11-11h-6M7 12H1"/></svg><span>设置</span></div>
+              </nav>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>
