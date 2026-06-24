@@ -1,0 +1,105 @@
+/* Shared confirmation modal surfaces. */
+
+.confirmation-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 24px;
+  background: rgba(44, 42, 37, 0.28);
+}
+
+.confirmation-modal {
+  width: min(100%, 360px);
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid rgba(80, 72, 58, 0.12);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 92% 10%, rgba(217, 190, 185, 0.16) 0 24%, transparent 48%),
+    rgba(255, 253, 248, 0.98);
+  box-shadow: 0 22px 54px rgba(45, 39, 28, 0.22);
+}
+
+.confirmation-modal-header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.confirmation-modal-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(164, 77, 72, 0.1);
+  color: #a34d48;
+}
+
+.confirmation-modal-icon svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.8;
+}
+
+.confirmation-modal-header strong {
+  color: #2f2d28;
+  font-family: var(--quiet-read, "Source Han Serif SC", "Noto Serif SC", Georgia, serif);
+  font-size: var(--font-size-title);
+  font-weight: 560;
+  line-height: 1.25;
+}
+
+.confirmation-modal-header p,
+.confirmation-modal-body p {
+  margin: 4px 0 0;
+  color: var(--quiet-muted);
+  font-size: var(--font-size-support);
+  line-height: 1.5;
+}
+
+.confirmation-modal-body {
+  padding: 12px;
+  border: 1px solid rgba(80, 72, 58, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 253, 248, 0.72);
+}
+
+.confirmation-modal-body strong {
+  color: #34332d;
+  font-size: var(--font-size-body);
+  line-height: 1.3;
+}
+
+.confirmation-modal-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.confirmation-modal-cancel,
+.confirmation-modal-confirm {
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-family: var(--quiet-ui, var(--interface-font, system-ui, sans-serif));
+  font-size: var(--font-size-body);
+  font-weight: 560;
+}
+
+.confirmation-modal-cancel {
+  background: #e9f0e8;
+  color: var(--quiet-sage-deep);
+}
+
+.confirmation-modal-confirm {
+  background: #b94f43;
+  color: #fffdf8;
+  box-shadow: 0 8px 18px rgba(134, 54, 44, 0.16);
+}

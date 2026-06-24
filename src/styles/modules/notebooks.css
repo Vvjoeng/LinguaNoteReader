@@ -279,10 +279,12 @@
 }
 
 .review-notebook-list .notebook-row {
+  position: relative;
   min-height: 104px;
-  grid-template-columns: 24px minmax(0, 1fr) 88px;
+  grid-template-columns: 24px minmax(0, 1fr) 56px;
   align-items: stretch;
   gap: 0;
+  overflow: visible;
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--notebook-color, #d9beb9) 15%, var(--quiet-line));
   border-radius: 14px;
@@ -294,6 +296,10 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.7),
     inset 24px 0 0 color-mix(in srgb, var(--notebook-color, #d9beb9) 26%, #fff7f2),
     0 8px 18px rgba(72, 70, 60, 0.06);
+}
+
+.review-notebook-list .notebook-row.menu-open {
+  z-index: 4;
 }
 
 .review-notebook-list .notebook-row.active {
@@ -437,9 +443,9 @@
   align-self: stretch;
   justify-self: stretch;
   display: grid;
-  grid-template-columns: repeat(2, 36px);
-  grid-template-rows: 1fr;
-  align-content: start;
+  grid-template-columns: 36px;
+  grid-template-rows: repeat(2, 36px);
+  align-content: center;
   justify-items: center;
   align-items: center;
   gap: 8px;
@@ -469,9 +475,11 @@
 
 .review-notebook-list .notebook-action-menu {
   position: absolute;
-  top: 72px;
+  top: 50%;
   right: 8px;
-  min-width: 132px;
+  transform: translateY(6px);
+  z-index: 5;
+  min-width: 96px;
   display: grid;
   gap: 4px;
   padding: 6px;
@@ -483,7 +491,7 @@
 
 .review-notebook-list .notebook-action-menu button {
   width: 100%;
-  min-height: 36px;
+  min-height: 34px;
   grid-template-columns: 16px 1fr;
   gap: 8px;
   justify-content: start;

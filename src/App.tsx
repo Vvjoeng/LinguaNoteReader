@@ -54,7 +54,9 @@ import './styles/modules/article-editor.css'
 import './styles/modules/folder-editor.css'
 import './styles/modules/search.css'
 import './styles/modules/notebooks.css'
+import './styles/modules/confirmation-modal.css'
 import './styles/modules/navigation.css'
+import { ConfirmationModal } from './components/ConfirmationModal'
 import { createId, defaultChineseInterfaceFontFamily, defaultEnglishInterfaceFontFamily, ensureSeedData, db, getArticleBundle, nowIso } from './lib/db'
 import { parseArticleText, saveParsedArticle } from './lib/articleService'
 import { deleteAnnotation, saveAnnotationDraft, updateAnnotation } from './lib/annotationService'
@@ -3995,6 +3997,7 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
   const [tags, setTags] = useState<Tag[]>([])
   const [editingNote, setEditingNote] = useState<Note | null>(null)
   const [editingNotebook, setEditingNotebook] = useState<Notebook | null>(null)
+  const [pendingDeleteNotebook, setPendingDeleteNotebook] = useState<Notebook | null>(null)
   const [openNotebookMenuId, setOpenNotebookMenuId] = useState<string | null>(null)
   const [isNotebookComposerOpen, setIsNotebookComposerOpen] = useState(false)
   const [newNotebookName, setNewNotebookName] = useState('')
@@ -4159,7 +4162,6 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
   }
 
   async function deleteNotebook(notebook: Notebook) {
-    if (!window.confirm(`${t('Delete notebook', '删除笔记本')} "${notebook.name}"? ${t('Notes will remain in All Notes.', '笔记会保留在全部笔记中。')}`)) return
     const timestamp = nowIso()
     await db.transaction('rw', db.notebooks, db.noteNotebooks, async () => {
       await db.notebooks.update(notebook.id, { deletedAt: timestamp, updatedAt: timestamp })
@@ -4167,6 +4169,7 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
     })
     if (selectedNotebookId === notebook.id) setSelectedNotebookId(null)
     if (openNotebookMenuId === notebook.id) setOpenNotebookMenuId(null)
+    if (pendingDeleteNotebook?.id === notebook.id) setPendingDeleteNotebook(null)
     await loadReviewData()
   }
 
@@ -4368,7 +4371,7 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
               const menuOpen = openNotebookMenuId === notebook.id
               return (
                 <article
-                  className={selectedNotebookId === notebook.id ? 'notebook-row active' : 'notebook-row'}
+                  className={`${selectedNotebookId === notebook.id ? 'notebook-row active' : 'notebook-row'}${menuOpen ? ' menu-open' : ''}`}
                   key={notebook.id}
                   style={{ '--notebook-color': notebook.colorHex || '#D9BEB9' } as CSSProperties}
                 >
@@ -4398,11 +4401,11 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
                       <div className="notebook-action-menu">
                         <button onClick={() => { setEditingNotebook(notebook); setOpenNotebookMenuId(null) }}>
                           <Pencil className="tiny-icon" />
-                          <span>{t('Customize notebook', '自定义笔记本')}</span>
+                          <span>{t('Edit', '编辑')}</span>
                         </button>
-                        <button className="danger-menu-button" onClick={() => void deleteNotebook(notebook)}>
+                        <button className="danger-menu-button" onClick={() => { setPendingDeleteNotebook(notebook); setOpenNotebookMenuId(null) }}>
                           <Trash2 className="tiny-icon" />
-                          <span>{t('Delete notebook', '删除笔记本')}</span>
+                          <span>{t('Delete', '删除')}</span>
                         </button>
                       </div>
                     )}
@@ -4470,6 +4473,14 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
           }}
         />
       )}
+      {pendingDeleteNotebook && (
+        <NotebookDeleteConfirmationDrawer
+          notebook={pendingDeleteNotebook}
+          noteCount={notebookCounts.get(pendingDeleteNotebook.id) || 0}
+          onClose={() => setPendingDeleteNotebook(null)}
+          onConfirm={() => void deleteNotebook(pendingDeleteNotebook)}
+        />
+      )}
       {isExportConfirmOpen && (
         <NotesExportConfirmationDrawer
           noteCount={filteredNotes.length}
@@ -4482,6 +4493,34 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
         />
       )}
     </section>
+  )
+}
+
+function NotebookDeleteConfirmationDrawer({
+  notebook,
+  noteCount,
+  onClose,
+  onConfirm,
+}: {
+  notebook: Notebook
+  noteCount: number
+  onClose: () => void
+  onConfirm: () => void
+}) {
+  const t = useUiText()
+  return (
+    <ConfirmationModal
+      title={t('Delete notebook?', '删除笔记本？')}
+      description={t('This action cannot be undone.', '此操作无法撤销。')}
+      cancelLabel={t('Cancel', '取消')}
+      confirmLabel={t('Confirm', '确认')}
+      icon={<Trash2 />}
+      onCancel={onClose}
+      onConfirm={onConfirm}
+    >
+      <strong>{notebookDisplayName(notebook, t)}</strong>
+      <p>{noteCount} {t('notes will remain in All Notes.', '条笔记会保留在全部笔记中。')}</p>
+    </ConfirmationModal>
   )
 }
 
