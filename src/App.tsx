@@ -3995,6 +3995,7 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
   const [tags, setTags] = useState<Tag[]>([])
   const [editingNote, setEditingNote] = useState<Note | null>(null)
   const [editingNotebook, setEditingNotebook] = useState<Notebook | null>(null)
+  const [openNotebookMenuId, setOpenNotebookMenuId] = useState<string | null>(null)
   const [isNotebookComposerOpen, setIsNotebookComposerOpen] = useState(false)
   const [newNotebookName, setNewNotebookName] = useState('')
   const [newNotebookColor, setNewNotebookColor] = useState('#6D7F5F')
@@ -4165,6 +4166,7 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
       await db.noteNotebooks.where('notebookId').equals(notebook.id).delete()
     })
     if (selectedNotebookId === notebook.id) setSelectedNotebookId(null)
+    if (openNotebookMenuId === notebook.id) setOpenNotebookMenuId(null)
     await loadReviewData()
   }
 
@@ -4191,12 +4193,7 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
         ? t('Search', '搜索') + '：' + noteSearchQuery.trim()
         : t('All Notes', '全部笔记')
 
-  const notebookComposerPanel = !isNotebookComposerOpen ? (
-    <button className="notebook-composer-open" onClick={() => setIsNotebookComposerOpen(true)}>
-      <Plus />
-      <span>{t('Create notebook', '创建笔记本')}</span>
-    </button>
-  ) : (
+  const notebookComposerPanel = isNotebookComposerOpen ? (
     <section className="notebook-composer" aria-label={t('Create notebook', '创建笔记本')}>
       <div className="notebook-composer-preview">
         <NotebookSignal notebook={newNotebookPreview} />
@@ -4242,7 +4239,7 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
         <button className="primary-button" onClick={createNotebook}><Plus />{t('Create notebook', '创建笔记本')}</button>
       </div>
     </section>
-  )
+  ) : null
 
   return (
     <section className="review-page">
@@ -4259,7 +4256,6 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
         <button className={mode === 'notebooks' ? 'active' : ''} onClick={() => setMode('notebooks')}>{t('Notebooks', '笔记本')}</button>
         <button className={mode === 'tags' ? 'active' : ''} onClick={() => { setMode('tags'); setSelectedNotebookId(null) }}>{t('Tags', '标签')}</button>
       </div>
-      {mode === 'notebooks' && notebookComposerPanel}
       {mode === 'tags' && (
         <section className="note-tag-composer" aria-label={t('Create note tag', '创建笔记标签')}>
           <div className="note-tag-composer-preview" style={{ '--tag-color': normalizeHexColor(newNoteTagColor) || '#C9DCCF' } as CSSProperties}>
@@ -4348,35 +4344,72 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
 
       {mode === 'notebooks' && (
         <>
-          <div className="section-title notebook-results-title">{t('Notebook shelf', '笔记本书架')}</div>
+          <section className="notebook-shelf-hero" aria-label={t('Notebook shelf', '笔记本书架')}>
+            <div className="notebook-shelf-visual" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+            <div className="notebook-shelf-heading">
+              <span>{t('Notebook shelf', '笔记本书架')}</span>
+              <strong>{t('My notebooks', '我的笔记本')}</strong>
+            </div>
+            <button className="notebook-shelf-create" onClick={() => setIsNotebookComposerOpen(true)}>
+              <Plus />
+              <span>{t('Create notebook', '新建笔记本')}</span>
+            </button>
+          </section>
+          {notebookComposerPanel}
           <div className="notebook-list review-notebook-list">
-            {notebooks.map((notebook) => (
-              <article
-                className={selectedNotebookId === notebook.id ? 'notebook-row active' : 'notebook-row'}
-                key={notebook.id}
-              >
-                <span className="notebook-spine" style={{ background: notebook.colorHex }} />
-                <button className="notebook-row-main" onClick={() => setSelectedNotebookId(selectedNotebookId === notebook.id ? null : notebook.id)}>
-                  <NotebookSignal notebook={notebook} />
-                  <span>
-                    <strong>{notebookDisplayName(notebook, t)}</strong>
-                    <p>{notebookDisplayDescription(notebook, t) || t('No description', '暂无描述')}</p>
+            {notebooks.map((notebook) => {
+              const noteCount = notebookCounts.get(notebook.id) || 0
+              const notebookName = notebookDisplayName(notebook, t)
+              const menuOpen = openNotebookMenuId === notebook.id
+              return (
+                <article
+                  className={selectedNotebookId === notebook.id ? 'notebook-row active' : 'notebook-row'}
+                  key={notebook.id}
+                  style={{ '--notebook-color': notebook.colorHex || '#D9BEB9' } as CSSProperties}
+                >
+                  <span className="notebook-spine" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
                   </span>
-                </button>
-                <span className="count-pill">{notebookCounts.get(notebook.id) || 0}</span>
-                <div className="notebook-actions">
-                  <button aria-label={`${notebook.isPinned ? t('Unpin', '取消置顶') : t('Pin', '置顶')} ${notebookDisplayName(notebook, t)}`} onClick={() => updateNotebook(notebook, { isPinned: !notebook.isPinned })}>
-                    <Star className={notebook.isPinned ? 'tiny-icon fill' : 'tiny-icon'} />
+                  <button className="notebook-row-main" onClick={() => setSelectedNotebookId(selectedNotebookId === notebook.id ? null : notebook.id)}>
+                    <span className="notebook-cover-content">
+                      <strong>{notebookName}</strong>
+                      <p>{notebookDisplayDescription(notebook, t) || t('No description', '暂无描述')}</p>
+                      <span className="notebook-cover-meta">
+                        <NotebookSignal notebook={notebook} compact />
+                        <span>{noteCount} {t('notes', '条笔记')}</span>
+                      </span>
+                    </span>
                   </button>
-                  <button aria-label={`${t('Customize notebook', '自定义笔记本')} ${notebookDisplayName(notebook, t)}`} onClick={() => setEditingNotebook(notebook)}>
-                    <Pencil className="tiny-icon" />
-                  </button>
-                  <button aria-label={`${t('Delete notebook', '删除笔记本')} ${notebookDisplayName(notebook, t)}`} onClick={() => deleteNotebook(notebook)}>
-                    <Trash2 className="tiny-icon" />
-                  </button>
-                </div>
-              </article>
-            ))}
+                  <div className="notebook-actions">
+                    <button aria-label={`${notebook.isPinned ? t('Unpin', '取消置顶') : t('Pin', '置顶')} ${notebookName}`} onClick={() => updateNotebook(notebook, { isPinned: !notebook.isPinned })}>
+                      <Star className={notebook.isPinned ? 'tiny-icon fill' : 'tiny-icon'} />
+                    </button>
+                    <button aria-label={`${t('More notebook actions', '更多笔记本操作')} ${notebookName}`} aria-expanded={menuOpen} onClick={() => setOpenNotebookMenuId(menuOpen ? null : notebook.id)}>
+                      <MoreHorizontal className="tiny-icon" />
+                    </button>
+                    {menuOpen && (
+                      <div className="notebook-action-menu">
+                        <button onClick={() => { setEditingNotebook(notebook); setOpenNotebookMenuId(null) }}>
+                          <Pencil className="tiny-icon" />
+                          <span>{t('Customize notebook', '自定义笔记本')}</span>
+                        </button>
+                        <button className="danger-menu-button" onClick={() => void deleteNotebook(notebook)}>
+                          <Trash2 className="tiny-icon" />
+                          <span>{t('Delete notebook', '删除笔记本')}</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              )
+            })}
           </div>
         </>
       )}
