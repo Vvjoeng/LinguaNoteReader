@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1180" viewBox="0 0 720 1180">
+  <defs>
+    <filter id="paperShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#695c52" flood-opacity=".09"/>
+    </filter>
+    <linearGradient id="pageWash" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#fbf8f3"/>
+      <stop offset=".52" stop-color="#f7f2eb"/>
+      <stop offset="1" stop-color="#f0ebe3"/>
+    </linearGradient>
+    <linearGradient id="cardWash" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#fffdf8"/>
+      <stop offset="1" stop-color="#faf5ee"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="720" height="1180" fill="url(#pageWash)"/>
+  <circle cx="620" cy="80" r="190" fill="#d9beb9" opacity=".13"/>
+  <circle cx="80" cy="120" r="180" fill="#bccbd3" opacity=".15"/>
+  <circle cx="600" cy="530" r="180" fill="#c9dccf" opacity=".13"/>
+
+  <!-- top back row -->
+  <g font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif" fill="#65705f">
+    <path d="M48 58l-16 16 16 16" fill="none" stroke="#65705f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="68" y="82" font-size="21" font-weight="430">笔记本书架</text>
+  </g>
+
+  <!-- hero -->
+  <g filter="url(#paperShadow)">
+    <rect x="32" y="116" width="656" height="210" rx="18" fill="url(#cardWash)" stroke="#ded7cc"/>
+    <rect x="32" y="116" width="10" height="210" rx="5" fill="#9db68e"/>
+    <rect x="66" y="152" width="92" height="116" rx="12" fill="#f0f5ec" stroke="#b7c7ad"/>
+    <g fill="none" stroke="#667a66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M105 207v-21a18 18 0 0 1 36 0v21"/>
+      <path d="M97 205v20M149 205v20"/>
+    </g>
+    <g font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif" fill="#73806f">
+      <text x="188" y="166" font-size="18" font-weight="430" letter-spacing="2">听力主题</text>
+    </g>
+    <g font-family="'Source Han Serif SC','Noto Serif SC','Songti SC',serif" fill="#24241f">
+      <text x="188" y="218" font-size="44" font-weight="330">听力难词</text>
+    </g>
+    <g font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif" fill="#777a73">
+      <text x="188" y="255" font-size="20" font-weight="400">看得懂但听不出来的词和表达。</text>
+      <text x="188" y="286" font-size="18" font-weight="400">最近更新：6月22日 22:56</text>
+    </g>
+    <g fill="none" stroke="#65705f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M636 160l-16 16 16 16"/>
+      <path d="M626 176h42"/>
+    </g>
+  </g>
+
+  <!-- stats -->
+  <g filter="url(#paperShadow)">
+    <rect x="32" y="354" width="656" height="94" rx="12" fill="#f3f5ee" stroke="#dce3d7"/>
+    <line x1="250" y1="354" x2="250" y2="448" stroke="#d8dfd2"/>
+    <line x1="470" y1="354" x2="470" y2="448" stroke="#d8dfd2"/>
+    <g font-family="'Source Han Serif SC','Noto Serif SC','Songti SC',serif" text-anchor="middle" fill="#24241f">
+      <text x="141" y="397" font-size="31" font-weight="340">4</text>
+      <text x="360" y="397" font-size="31" font-weight="340">2</text>
+      <text x="579" y="397" font-size="31" font-weight="340">6月22日</text>
+    </g>
+    <g font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif" text-anchor="middle" fill="#657a67">
+      <text x="141" y="426" font-size="17" font-weight="430">条笔记</text>
+      <text x="360" y="426" font-size="17" font-weight="430">篇来源</text>
+      <text x="579" y="426" font-size="17" font-weight="430">最近更新</text>
+    </g>
+  </g>
+
+  <!-- controls -->
+  <g filter="url(#paperShadow)" font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif">
+    <rect x="32" y="478" width="154" height="58" rx="29" fill="#fffaf4" stroke="#eadfd5"/>
+    <path d="M66 501l8 16 18 2-13 12 4 17-16-9-16 9 4-17-13-12 18-2z" fill="none" stroke="#5f665e" stroke-width="3" stroke-linejoin="round"/>
+    <text x="128" y="515" text-anchor="middle" font-size="21" font-weight="430" fill="#4e514a">收藏</text>
+
+    <rect x="204" y="478" width="154" height="58" rx="29" fill="#fffaf4" stroke="#eadfd5"/>
+    <path d="M240 500l28 28M268 500l-28 28" stroke="#756963" stroke-width="3" stroke-linecap="round"/>
+    <text x="296" y="515" text-anchor="middle" font-size="21" font-weight="430" fill="#4e514a">编辑</text>
+
+    <rect x="376" y="478" width="312" height="58" rx="29" fill="#fffaf4" stroke="#eadfd5"/>
+    <text x="430" y="515" font-size="21" font-weight="430" fill="#4e514a">排序</text>
+    <rect x="508" y="488" width="144" height="38" rx="13" fill="#f3eee7"/>
+    <text x="580" y="513" text-anchor="middle" font-size="18" font-weight="430" fill="#4e514a">最近更新</text>
+    <path d="M662 502l9 9 9-9" fill="none" stroke="#555b52" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif" fill="#7a8175">
+    <text x="32" y="590" font-size="19" font-weight="450" letter-spacing="2">最近笔记</text>
+  </g>
+
+  <!-- note card 1 -->
+  <g filter="url(#paperShadow)">
+    <rect x="32" y="616" width="656" height="236" rx="12" fill="#fffdf8" stroke="#e3dbd1"/>
+    <g font-family="Georgia,'Times New Roman','Source Han Serif SC',serif" fill="#24241f">
+      <text x="64" y="676" font-size="32" font-weight="400">Audio introduces another layer of</text>
+      <text x="64" y="716" font-size="32" font-weight="400">memory</text>
+    </g>
+    <line x1="64" y1="746" x2="656" y2="746" stroke="#e4ded3"/>
+    <g font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif" fill="#7a7465">
+      <text x="64" y="786" font-size="20" font-weight="400">Quiet Systems for Deep Reading</text>
+    </g>
+    <g font-family="'Source Han Serif SC','Noto Serif SC','Songti SC',serif">
+      <rect x="64" y="812" width="132" height="40" rx="20" fill="#fffaf8" stroke="#eadbd6"/>
+      <circle cx="88" cy="832" r="14" fill="#f0f5ec" stroke="#c8d7c2"/>
+      <text x="128" y="838" text-anchor="middle" font-size="18" font-weight="360" fill="#647865">听力难词</text>
+    </g>
+  </g>
+
+  <g filter="url(#paperShadow)" font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif">
+    <rect x="64" y="878" width="288" height="58" rx="12" fill="#eef2ea"/>
+    <text x="208" y="914" text-anchor="middle" font-size="19" font-weight="500" fill="#607864">在文章中打开</text>
+    <rect x="368" y="878" width="288" height="58" rx="12" fill="#eef2ea"/>
+    <text x="512" y="914" text-anchor="middle" font-size="19" font-weight="500" fill="#607864">编辑笔记</text>
+  </g>
+
+  <!-- note card 2 -->
+  <g filter="url(#paperShadow)">
+    <rect x="32" y="970" width="656" height="170" rx="12" fill="#fffdf8" stroke="#e3dbd1"/>
+    <g font-family="Georgia,'Times New Roman','Source Han Serif SC',serif" fill="#24241f">
+      <text x="64" y="1030" font-size="31" font-weight="400">Quiet listening needs repetition</text>
+    </g>
+    <line x1="64" y1="1058" x2="656" y2="1058" stroke="#e4ded3"/>
+    <g font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif" fill="#7a7465">
+      <text x="64" y="1096" font-size="20" font-weight="400">Quiet Systems for Deep Reading</text>
+    </g>
+  </g>
+</svg>

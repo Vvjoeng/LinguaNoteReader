@@ -1,0 +1,32 @@
+<svg width="390" height="720" viewBox="0 0 390 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#2F2D28" flood-opacity="0.24"/>
+    </filter>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FFFDF8"/>
+      <stop offset="1" stop-color="#FAF3EC"/>
+    </linearGradient>
+  </defs>
+  <rect width="390" height="720" fill="#F4EFE7"/>
+  <rect width="390" height="720" fill="#2E2D28" fill-opacity="0.36"/>
+  <text x="28" y="68" fill="#252721" font-size="14" font-weight="600" font-family="PingFang SC, Noto Sans SC, sans-serif" opacity="0.45">当前文件夹</text>
+  <text x="28" y="112" fill="#252721" font-size="42" font-family="Georgia, 'Times New Roman', serif" opacity="0.38">全部文章</text>
+  <rect x="26" y="168" width="338" height="84" rx="12" fill="#FFFDF8" opacity="0.5"/>
+  <rect x="26" y="268" width="338" height="84" rx="12" fill="#FFFDF8" opacity="0.35"/>
+
+  <g filter="url(#shadow)">
+    <rect x="34" y="236" width="322" height="230" rx="22" fill="url(#paper)" stroke="#EFE4DA"/>
+  </g>
+  <rect x="62" y="262" width="58" height="5" rx="2.5" fill="#D8D1C8"/>
+  <circle cx="84" cy="314" r="25" fill="#F8ECE9" stroke="#E8D3CE"/>
+  <path d="M84 301v18M75 310h18" stroke="#B95B4F" stroke-width="2.6" stroke-linecap="round" transform="rotate(45 84 310)"/>
+  <text x="124" y="306" fill="#2F332B" font-size="21" font-weight="620" font-family="PingFang SC, Noto Sans SC, sans-serif">删除 2 篇文章？</text>
+  <text x="124" y="334" fill="#72766C" font-size="13" font-family="PingFang SC, Noto Sans SC, sans-serif">相关笔记、标注和音频记录会一并隐藏。</text>
+  <rect x="62" y="360" width="266" height="1" fill="#E9E0D6"/>
+  <rect x="62" y="386" width="126" height="48" rx="12" fill="#F8F3ED" stroke="#E7DDD2"/>
+  <text x="111" y="416" fill="#555A50" font-size="15" font-weight="560" text-anchor="middle" font-family="PingFang SC, Noto Sans SC, sans-serif">取消</text>
+  <rect x="202" y="386" width="126" height="48" rx="12" fill="#D96D61" stroke="#C85E53"/>
+  <text x="265" y="416" fill="#FFF8F5" font-size="15" font-weight="650" text-anchor="middle" font-family="PingFang SC, Noto Sans SC, sans-serif">确认删除</text>
+  <text x="195" y="512" fill="#FFFDF8" font-size="14" font-weight="560" text-anchor="middle" font-family="PingFang SC, Noto Sans SC, sans-serif">方案 A：纸面确认卡</text>
+</svg>

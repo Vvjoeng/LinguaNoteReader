@@ -1,0 +1,93 @@
+.bottom-nav {
+  --bottom-nav-height: 86px;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 440px;
+  margin: 0 auto;
+  min-height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+  padding: 8px 12px calc(18px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(84, 87, 74, 0.12);
+  background: color-mix(in srgb, var(--quiet-surface-solid) 90%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+.nav-button {
+  min-height: 48px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #3f413d;
+  cursor: pointer;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1;
+  transition:
+    color var(--motion-fast),
+    opacity var(--motion-fast);
+}
+
+.nav-button .nav-glyph {
+  width: 20px;
+  height: 20px;
+  display: block;
+  overflow: visible;
+}
+
+.nav-glyph-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.2;
+}
+
+.nav-glyph-cut {
+  fill: none;
+  stroke: transparent;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.2;
+}
+
+.nav-glyph-fill {
+  fill: transparent;
+}
+
+.nav-glyph-hole {
+  fill: transparent;
+  stroke: transparent;
+}
+
+.nav-button:active {
+  opacity: 0.72;
+}
+
+.nav-button.active {
+  background: transparent;
+  color: #cf8f99;
+  font-weight: 430;
+}
+
+.nav-button.active .nav-glyph-line {
+  stroke: transparent;
+}
+
+.nav-button.active .nav-glyph-fill {
+  fill: currentColor;
+}
+
+.nav-button.active .nav-glyph-cut,
+.nav-button.active .nav-glyph-hole {
+  fill: none;
+  stroke: #fffdf8;
+  stroke-width: 1.35;
+}

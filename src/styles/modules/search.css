@@ -1,0 +1,161 @@
+/* Search drawer UI-spec enforcement. */
+.search-library-drawer .drawer-header {
+  margin-bottom: var(--space-2);
+}
+
+.search-library-drawer .drawer-header strong {
+  font-size: var(--font-size-section-title);
+  line-height: var(--line-height-heading);
+}
+
+.search-library-field {
+  margin-bottom: var(--space-2);
+}
+
+.search-library-field input {
+  min-height: 56px;
+  padding: 0 var(--space-2) 0 var(--space-6);
+  font-size: var(--font-size-body);
+}
+
+.search-view-line {
+  margin-bottom: var(--space-2);
+}
+
+.search-view-line,
+.search-filter-line {
+  gap: var(--space-2);
+  padding: var(--space-1);
+  border-radius: var(--radius-control);
+}
+
+.search-view-line > span,
+.search-filter-line span,
+.search-filter-line select,
+.search-library-drawer .search-result-view-toggle button,
+.search-library-drawer > .search-clear-button {
+  font-size: var(--font-size-support);
+}
+
+.search-advanced-copy > span {
+  font-size: var(--ui-support-size);
+}
+
+.search-library-drawer .search-result-view-toggle,
+.search-filter-stack,
+.search-advanced-toggle,
+.search-advanced-panel,
+.search-library-drawer .recent-search-row,
+.search-library-drawer .search-result-group,
+.search-library-drawer .search-result {
+  gap: var(--space-1);
+}
+
+.search-library-drawer .search-result-view-toggle,
+.search-advanced-panel {
+  padding: var(--space-1);
+}
+
+.search-filter-line select {
+  min-height: 40px;
+  padding: 0 var(--space-4) 0 var(--space-2);
+  border-radius: var(--radius-small);
+}
+
+.search-advanced-toggle {
+  position: relative;
+  width: 100%;
+  min-height: var(--ui-segment-height);
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  justify-items: center;
+  margin: var(--ui-content-gap) 0;
+  padding: var(--ui-compact-gap) var(--space-5);
+  border: 1px solid color-mix(in srgb, var(--quiet-pink, #d9beb9) 34%, #d8d3ca);
+  border-radius: var(--ui-control-radius);
+  background:
+    linear-gradient(180deg, rgba(250, 238, 236, 0.82), rgba(246, 232, 229, 0.72)),
+    color-mix(in srgb, var(--quiet-pink, #d9beb9) 24%, #fffdf8);
+  color: var(--quiet-ink);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 253, 248, 0.58),
+    0 2px 8px rgba(111, 88, 72, 0.045);
+  text-align: center;
+}
+
+.search-advanced-copy {
+  min-width: 0;
+  width: 100%;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  justify-items: center;
+  text-align: center;
+}
+
+.search-advanced-copy > span {
+  color: var(--quiet-ink);
+  font-family: var(--quiet-display, Georgia, serif);
+  font-weight: var(--ui-card-title-weight);
+  line-height: var(--line-height-heading);
+}
+
+.search-advanced-copy > small {
+  color: var(--quiet-muted);
+  font-family: var(--quiet-ui, var(--interface-font, system-ui, sans-serif));
+  font-weight: var(--ui-meta-weight);
+  line-height: var(--line-height-label);
+}
+
+.search-advanced-toggle svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  position: absolute;
+  right: var(--space-4);
+  top: 50%;
+  color: color-mix(in srgb, var(--quiet-ink) 72%, var(--quiet-muted));
+  stroke-width: 1.8;
+  transform: translateY(-50%);
+  transition: transform var(--motion-fast);
+}
+
+.search-advanced-toggle.active svg {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.search-library-drawer .recent-search-row span,
+.search-library-drawer .recent-search-row button,
+.search-advanced-copy > small,
+.search-library-drawer .search-result-group header span,
+.search-library-drawer .search-result span,
+.search-library-drawer .search-result small {
+  font-size: var(--font-size-label);
+}
+
+.search-library-drawer .search-result-list,
+.search-library-drawer .search-group-list {
+  gap: var(--space-2);
+}
+
+.search-library-drawer .search-result-group,
+.search-library-drawer .search-result {
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+}
+
+.search-library-drawer .search-result-group header strong,
+.search-library-drawer .search-result strong {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-label);
+}
+
+.search-library-drawer .search-result p {
+  font-size: var(--font-size-support);
+  line-height: var(--line-height-body);
+}
+
+.search-library-drawer .search-result p .reader-search-term {
+  padding: 0 var(--space-1);
+  border-radius: calc(var(--radius-small) - 2px);
+}

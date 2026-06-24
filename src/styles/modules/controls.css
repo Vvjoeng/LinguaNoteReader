@@ -1,0 +1,432 @@
+/* Quiet Paper global controls and shared visual system.
+   Keep this module for cross-page UI rules; page-specific details belong in their own modules. */
+
+/* Quiet Paper V3 visual system */
+
+.app-shell {
+  background:
+    radial-gradient(circle at 18% 10%, rgba(217, 190, 185, 0.18), transparent 30%),
+    radial-gradient(circle at 82% 6%, rgba(188, 203, 211, 0.22), transparent 30%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.26), transparent 210px),
+    var(--quiet-paper);
+  border-inline-color: rgba(76, 75, 65, 0.1);
+  color: var(--quiet-ink);
+  font-family: var(--quiet-ui);
+  font-weight: 360;
+}
+
+.app-shell {
+  --reader-accent: var(--app-accent, #6D7F5F);
+}
+
+.app-shell .page-header h1,
+.app-shell .folder-articles-title h1,
+.app-shell .settings-page-header h1,
+.app-shell .manage-heading h1,
+.app-shell .details-summary h1,
+.app-shell .article-details-preview h2,
+.app-shell .folder-shelf-heading h2,
+.app-shell .folder-shelf-title,
+.app-shell .notebook-row strong,
+.app-shell .note-card p,
+.app-shell .notebook-visual-editor .drawer-header strong,
+.app-shell .folder-editor-section-title strong,
+.app-shell .folder-editor-preview strong,
+.app-shell .notes-export-summary strong,
+.app-shell .article-menu-summary h2 {
+  font-family: var(--quiet-display);
+  font-weight: 340;
+  letter-spacing: 0.005em;
+}
+
+.app-shell .notebook-chip,
+.app-shell .notebook-chip.small,
+.app-shell .tag-chip,
+.app-shell .filter-chip,
+.app-shell .status-chip,
+.app-shell .folder-chip,
+.app-shell .continue-progress-chip,
+.app-shell .library-stat-copy strong,
+.app-shell .folder-shelf-side strong,
+.app-shell .count-pill strong {
+  font-family: var(--quiet-display);
+  font-weight: 360;
+  letter-spacing: 0.005em;
+}
+
+.app-shell .page-header h1 {
+  font-weight: 300;
+}
+
+.app-shell .eyebrow,
+.app-shell .section-title,
+.app-shell button,
+.app-shell input,
+.app-shell select,
+.app-shell textarea,
+.app-shell .segmented,
+.app-shell .note-filter-button,
+.app-shell .note-sort-control,
+.app-shell .note-sort-control select,
+.app-shell .search-field input,
+.app-shell .active-filter-row button,
+.app-shell .hint,
+.app-shell .article-meta,
+.app-shell .folder-shelf-meta,
+.app-shell .folder-shelf-date,
+.app-shell .folder-shelf-side span,
+.app-shell .notebook-row-meta,
+.app-shell .notebook-row p,
+.app-shell .drawer-header p,
+.app-shell .drawer-header strong {
+  font-family: var(--quiet-ui);
+}
+
+.app-shell .note-filter-button,
+.app-shell .note-sort-control,
+.app-shell .note-sort-control select,
+.app-shell .segmented button,
+.app-shell .active-filter-row button {
+  font-weight: 430;
+}
+
+.screen {
+  padding: 24px 18px 100px;
+}
+
+.page-header,
+.reader-bar {
+  gap: var(--ui-content-gap);
+  margin-bottom: var(--ui-page-header-gap);
+}
+
+.page-header h1,
+.manage-heading h1,
+.details-summary h1,
+.article-details-preview h2 {
+  color: var(--quiet-ink);
+  font-family: var(--quiet-display);
+  font-weight: var(--ui-page-title-weight);
+  letter-spacing: 0;
+  line-height: var(--line-height-heading);
+}
+
+.page-header h1 {
+  font-size: var(--ui-page-title-size);
+}
+
+.eyebrow,
+.section-title {
+  color: #7a8175;
+  font-size: var(--ui-support-size);
+  font-weight: var(--ui-meta-weight);
+  letter-spacing: 0.04em;
+  line-height: var(--line-height-label);
+  text-transform: none;
+}
+
+.page-header .eyebrow {
+  margin: 0 0 var(--space-1);
+  color: #7a8175;
+  font-family: var(--quiet-ui);
+  font-size: var(--ui-label-size);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: var(--line-height-label);
+}
+
+.icon-button {
+  background: transparent;
+  box-shadow: none;
+  color: #414840;
+}
+
+.text-button,
+.primary-button,
+.secondary-button {
+  min-height: var(--ui-control-height);
+  border-radius: var(--ui-control-radius);
+  font-size: var(--ui-support-size);
+  font-weight: var(--ui-control-weight);
+}
+
+.primary-button {
+  background: var(--quiet-sage-deep);
+}
+
+.secondary-button,
+.text-button {
+  background: #e9f0e8;
+  color: var(--quiet-sage-deep);
+}
+
+.continue-card,
+.article-card,
+.empty-state,
+.stats-row,
+.notebook-row,
+.settings-list button,
+.preview-paragraph,
+.details-summary,
+.detail-section,
+.manage-paragraph,
+.insert-panel,
+.search-result,
+.search-result-group,
+.appearance-panel,
+.settings-detail-panel,
+.tag-manager,
+.folder-manager,
+.restore-preview,
+.backup-record,
+.audio-summary,
+.settings-home-item,
+.article-menu-summary,
+.annotation-detail-card,
+.reader-card,
+.note-card {
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.76);
+  box-shadow: inset 0 0 0 1px var(--quiet-line);
+}
+
+.continue-card {
+  position: relative;
+  overflow: hidden;
+  align-content: start;
+  gap: 5px;
+  min-height: 112px;
+  padding: 16px 18px 15px;
+}
+
+.continue-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 8px;
+  background: var(--quiet-sage);
+  opacity: 0.9;
+}
+
+.continue-card .eyebrow {
+  margin-bottom: 4px;
+  font-size: 13px;
+  line-height: 1.1;
+}
+
+.continue-card strong {
+  margin-top: 0;
+  line-height: 1.12;
+}
+
+.continue-progress-chip {
+  justify-self: start;
+  margin-top: 7px;
+  padding: 3px 10px 4px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--quiet-sage, #b8c5a7) 20%, rgba(255, 253, 248, 0.84));
+  color: color-mix(in srgb, var(--quiet-sage-deep, #6d7f5f) 68%, var(--quiet-muted));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--quiet-sage-deep, #6d7f5f) 18%, transparent),
+    0 4px 10px rgba(77, 70, 58, 0.035);
+  font-family: var(--quiet-ui, var(--interface-font, system-ui, sans-serif));
+  font-size: 13px;
+  font-weight: 520;
+  line-height: 1.2;
+}
+
+.continue-card strong,
+.article-card h2,
+.search-result strong,
+.reader-menu-actions span,
+.details-summary h1,
+.notebook-row strong,
+.note-card p,
+.backup-record strong {
+  font-family: var(--quiet-read);
+  font-weight: 520;
+}
+
+.continue-card span:last-child,
+.article-card p,
+.article-meta,
+.hint,
+.empty-state span,
+.notebook-row p,
+.settings-home-copy span,
+.settings-info-list span,
+.storage-path-list span,
+.backup-record p {
+  color: var(--quiet-muted);
+  font-weight: 340;
+}
+
+.continue-card .continue-progress-chip {
+  color: color-mix(in srgb, var(--quiet-sage-deep, #6d7f5f) 68%, var(--quiet-muted));
+  font-weight: 520;
+}
+
+.stats-row,
+.stats-row strong,
+.settings-overview-band strong,
+.storage-stat-grid strong,
+.details-stat-grid strong,
+.restore-confirmation-summary strong {
+  color: var(--quiet-ink);
+  font-family: var(--quiet-display);
+  font-weight: 420;
+}
+
+.segmented {
+  padding: 5px;
+  border-radius: var(--ui-card-radius);
+  background: rgba(255, 253, 248, 0.72);
+  box-shadow: inset 0 0 0 1px var(--quiet-line);
+}
+
+.segmented button {
+  min-height: var(--ui-control-height);
+  border-radius: var(--ui-control-radius);
+  font-size: var(--ui-card-title-size);
+  font-weight: var(--ui-control-weight);
+}
+
+.segmented .active,
+.folder-filter-row button.active,
+.search-result-view-toggle button.active,
+.tool-chip.active,
+.notebook-chip.active,
+.swatch-chip.active {
+  background: #e7eee6;
+  color: var(--quiet-sage-deep);
+}
+
+.folder-filter-row button,
+.tool-chip,
+.notebook-chip,
+.swatch-chip,
+.tag-select-row,
+.folder-select-row,
+.search-result-view-toggle button {
+  border-color: var(--quiet-line);
+  background: rgba(255, 253, 248, 0.72);
+  color: #4d554e;
+  font-weight: 500;
+}
+
+.article-actions button,
+.mini-icon-button {
+  border-radius: 999px;
+  background: #e9f0e8;
+  color: var(--quiet-sage-deep);
+}
+
+.folder-chip,
+.article-meta span,
+.tag-chip,
+.status-chip,
+.settings-home-stat {
+  background: rgba(168, 184, 170, 0.18);
+  color: #5c7566;
+  font-weight: 500;
+}
+
+.favorite-chip,
+.fill {
+  color: #9a8651;
+}
+
+.search-field input,
+input,
+textarea,
+select {
+  border-color: var(--quiet-line);
+  border-radius: var(--ui-control-radius);
+  background: rgba(255, 253, 248, 0.78);
+  color: var(--quiet-ink);
+  font-size: var(--ui-body-size);
+  font-weight: 360;
+}
+
+label,
+.setting-row span,
+.toggle-row span,
+.color-grid span,
+.settings-info-list strong,
+.storage-path-list strong {
+  color: #4f554d;
+  font-weight: 500;
+}
+
+/* Keep high-frequency UI calm; reserve stronger weight for destructive actions. */
+.app-shell button:not(.danger-action-button):not(.danger-mini-button),
+.app-shell [role='button'],
+.app-shell .article-meta,
+.app-shell .hint,
+.app-shell small {
+  font-weight: 500;
+}
+
+.app-shell .article-meta,
+.app-shell .hint,
+.app-shell small {
+  font-weight: 400;
+}
+
+.app-shell .danger-action-button,
+.app-shell .danger-mini-button {
+  font-weight: 650;
+}
+
+/* Quiet Paper uses paper-like rectangular surfaces, not soft capsule cards. */
+.app-shell .continue-card,
+.app-shell .article-card,
+.app-shell .empty-state,
+.app-shell .stats-row,
+.app-shell .notebook-row,
+.app-shell .settings-list button,
+.app-shell .preview-paragraph,
+.app-shell .details-summary,
+.app-shell .detail-section,
+.app-shell .manage-paragraph,
+.app-shell .insert-panel,
+.app-shell .search-result,
+.app-shell .search-result-group,
+.app-shell .appearance-panel,
+.app-shell .settings-detail-panel,
+.app-shell .tag-manager,
+.app-shell .folder-manager,
+.app-shell .restore-preview,
+.app-shell .backup-record,
+.app-shell .audio-summary,
+.app-shell .settings-home-item,
+.app-shell .article-menu-summary,
+.app-shell .annotation-detail-card,
+.app-shell .reader-card,
+.app-shell .note-card,
+.app-shell .reader-article,
+.app-shell .folder-shelf-card,
+.app-shell .notebook-composer-open,
+.app-shell .notebook-composer,
+.app-shell .notebook-editor-preview,
+.app-shell .interface-font-preview,
+.app-shell .notebook-icon-grid button {
+  border-radius: 8px;
+}
+
+.app-shell input,
+.app-shell textarea,
+.app-shell select,
+.app-shell .notebook-actions select,
+.app-shell .notebook-actions input:not([type='color']),
+.app-shell .notebook-create-row select {
+  border-radius: 8px;
+}
+
+.app-shell .notebook-signal {
+  border-radius: 8px;
+}
+
+.app-shell .note-drawer blockquote {
+  border-radius: 0 8px 8px 0;
+}

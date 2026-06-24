@@ -27,6 +27,7 @@ export type ParsedArticle = {
 export type Article = {
   id: string
   title: string
+  slug?: string
   author?: string
   source?: string
   folderId?: string
@@ -116,6 +117,7 @@ export type Tag = {
   type: 'article' | 'note'
   name: string
   colorHex: string
+  isPinned?: boolean
   createdAt: string
   updatedAt: string
   deletedAt?: string
@@ -126,6 +128,7 @@ export type Folder = {
   name: string
   colorHex?: string
   coverStyle?: 'spine' | 'label' | 'grid' | 'wash'
+  isFavorite?: boolean
   createdAt: string
   updatedAt: string
   deletedAt?: string
@@ -176,11 +179,15 @@ export type AudioAsset = {
   id: string
   articleId: string
   paragraphId?: string
+  paragraphIndex?: number
   kind: 'full_article' | 'paragraph'
+  audioType?: 'full' | 'paragraph'
   originalFileName: string
   storedFileName: string
+  filePath?: string
   localUri: string
   mimeType: string
+  size?: number
   durationSeconds?: number
   note?: string
   isPossiblyMismatched?: boolean

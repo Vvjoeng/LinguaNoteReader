@@ -16,6 +16,7 @@ import type {
   SavedTheme,
 } from './types'
 import { defaultHighlightColors, defaultUnderlineColors } from './annotationStyles'
+import { slugFromTitle, uniqueSlug } from './slug'
 
 export const defaultChineseInterfaceFontFamily = '"PingFang SC", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei UI", "Avenir Next", system-ui, sans-serif'
 export const defaultEnglishInterfaceFontFamily = '"Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "Noto Serif SC", serif'
@@ -195,6 +196,15 @@ export async function ensureSeedData() {
       return icon ? db.notebooks.update(notebook.id, { icon, updatedAt: timestamp }) : Promise.resolve()
     }))
   }
+
+  const articleRows = await db.articles.toArray()
+  const usedSlugs = new Set(articleRows.map((article) => article.slug).filter(Boolean) as string[])
+  await Promise.all(articleRows.map((article) => {
+    if (article.slug) return Promise.resolve()
+    const slug = uniqueSlug(slugFromTitle(article.title), usedSlugs)
+    usedSlugs.add(slug)
+    return db.articles.update(article.id, { slug, updatedAt: article.updatedAt || timestamp })
+  }))
 }
 
 export async function getArticleBundle(articleId: string) {

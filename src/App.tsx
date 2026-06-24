@@ -8,9 +8,9 @@ import {
   BookText,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   CaseSensitive,
   Download,
-  FilePlus2,
   Folder as FolderIcon,
   Globe2,
   GraduationCap,
@@ -43,7 +43,19 @@ import {
   WholeWord,
   X,
 } from 'lucide-react'
+import './styles/tokens.css'
 import './App.css'
+import './styles/modules/base-pages.css'
+import './styles/modules/controls.css'
+import './styles/modules/drawers.css'
+import './styles/modules/reader.css'
+import './styles/modules/settings.css'
+import './styles/modules/articles.css'
+import './styles/modules/article-editor.css'
+import './styles/modules/folder-editor.css'
+import './styles/modules/search.css'
+import './styles/modules/notebooks.css'
+import './styles/modules/navigation.css'
 import { createId, defaultChineseInterfaceFontFamily, defaultEnglishInterfaceFontFamily, ensureSeedData, db, getArticleBundle, nowIso } from './lib/db'
 import { parseArticleText, saveParsedArticle } from './lib/articleService'
 import { deleteAnnotation, saveAnnotationDraft, updateAnnotation } from './lib/annotationService'
@@ -346,7 +358,6 @@ function App() {
   const [articles, setArticles] = useState<Article[]>([])
   const [tags, setTags] = useState<Tag[]>([])
   const [folders, setFolders] = useState<Folder[]>([])
-  const [notesCount, setNotesCount] = useState(0)
   const [articleStats, setArticleStats] = useState<Record<string, ArticleCardStats>>({})
 
   async function refresh() {
@@ -371,7 +382,6 @@ function App() {
     setArticles(activeArticles)
     setTags(tagRows.filter((item) => !item.deletedAt))
     setFolders(folderRows.filter((item) => !item.deletedAt))
-    setNotesCount(activeNotes.length)
     setArticleStats(nextStats)
   }
 
@@ -402,7 +412,6 @@ function App() {
           articles={articles}
           tags={tags}
           folders={folders}
-          notesCount={notesCount}
           articleStats={articleStats}
           openArticle={(articleId, focusParagraphId, focusQuery) => setView({ name: 'reader', articleId, focusParagraphId, focusQuery, focusToken: Date.now() })}
           openDetails={(articleId) => setView({ name: 'articleDetails', articleId, from: 'articles' })}
@@ -479,21 +488,64 @@ function Shell({ children, view, setView, style }: { children: React.ReactNode; 
     <div className="app-shell" style={style}>
       <main className="screen">{children}</main>
       <nav className="bottom-nav" aria-label={t('Primary navigation', '主导航')}>
-        <NavButton active={current === 'articles'} icon={<Home />} label={t('Articles', '文章')} onClick={() => setView({ name: 'articles' })} />
-        <NavButton active={current === 'notebooks'} icon={<NotebookTabs />} label={t('Notebooks', '笔记本')} onClick={() => setView({ name: 'notebooks' })} />
-        <NavButton active={current === 'new' || current === 'preview'} icon={<FilePlus2 />} label={t('New', '新建')} onClick={() => setView({ name: 'new' })} />
-        <NavButton active={current === 'settings'} icon={<Settings />} label={t('Settings', '设置')} onClick={() => setView({ name: 'settings' })} />
+        <NavButton active={current === 'articles'} icon="articles" label={t('Articles', '文章')} onClick={() => setView({ name: 'articles' })} />
+        <NavButton active={current === 'notebooks'} icon="notebooks" label={t('Notebooks', '笔记本')} onClick={() => setView({ name: 'notebooks' })} />
+        <NavButton active={current === 'new' || current === 'preview'} icon="new" label={t('New', '新建')} onClick={() => setView({ name: 'new' })} />
+        <NavButton active={current === 'settings'} icon="settings" label={t('Settings', '设置')} onClick={() => setView({ name: 'settings' })} />
       </nav>
     </div>
   )
 }
 
-function NavButton({ active, icon, label, onClick }: { active: boolean; icon: React.ReactNode; label: string; onClick: () => void }) {
+type NavGlyphName = 'articles' | 'notebooks' | 'new' | 'settings'
+
+function NavButton({ active, icon, label, onClick }: { active: boolean; icon: NavGlyphName; label: string; onClick: () => void }) {
   return (
     <button className={active ? 'nav-button active' : 'nav-button'} onClick={onClick}>
-      {icon}
+      <NavGlyph name={icon} />
       <span>{label}</span>
     </button>
+  )
+}
+
+function NavGlyph({ name }: { name: NavGlyphName }) {
+  if (name === 'articles') {
+    return (
+      <svg className="nav-glyph" viewBox="0 0 24 24" aria-hidden="true">
+        <path className="nav-glyph-fill" d="M5 5.6c0-1 0.8-1.8 1.8-1.8h10.4c1 0 1.8 0.8 1.8 1.8v13.6l-3.3-1.9-3.7 2.1-3.7-2.1L5 19.2V5.6Z" />
+        <path className="nav-glyph-line" d="M6.2 4.4h11.6c0.7 0 1.2 0.5 1.2 1.2v13.6l-3.3-1.9-3.7 2.1-3.7-2.1L5 19.2V5.6c0-0.7 0.5-1.2 1.2-1.2Z" />
+        <path className="nav-glyph-line" d="M8.7 8.2h6.6M8.7 11.4h5" />
+        <path className="nav-glyph-cut" d="M8.7 8.2h6.6M8.7 11.4h5" />
+      </svg>
+    )
+  }
+  if (name === 'notebooks') {
+    return (
+      <svg className="nav-glyph" viewBox="0 0 24 24" aria-hidden="true">
+        <path className="nav-glyph-fill" d="M6 4.6c0-0.9 0.7-1.6 1.6-1.6h8.8c0.9 0 1.6 0.7 1.6 1.6v14.8c0 0.9-0.7 1.6-1.6 1.6H7.6C6.7 21 6 20.3 6 19.4V4.6Z" />
+        <path className="nav-glyph-line" d="M7.4 3.5h9.2c0.8 0 1.4 0.6 1.4 1.4v14.2c0 0.8-0.6 1.4-1.4 1.4H7.4c-0.8 0-1.4-0.6-1.4-1.4V4.9c0-0.8 0.6-1.4 1.4-1.4Z" />
+        <path className="nav-glyph-line" d="M9 3.5v17M11 7.2h4.3M11 10.2h3.2" />
+        <path className="nav-glyph-cut" d="M9 3.5v17M11 7.2h4.3M11 10.2h3.2" />
+      </svg>
+    )
+  }
+  if (name === 'new') {
+    return (
+      <svg className="nav-glyph" viewBox="0 0 24 24" aria-hidden="true">
+        <path className="nav-glyph-fill" d="M6.5 4h8.2L18 7.3v12.1c0 0.9-0.7 1.6-1.6 1.6H6.5c-0.9 0-1.6-0.7-1.6-1.6V5.6C4.9 4.7 5.6 4 6.5 4Z" />
+        <path className="nav-glyph-line" d="M6.5 4h8.2L18 7.3v12.1c0 0.9-0.7 1.6-1.6 1.6H6.5c-0.9 0-1.6-0.7-1.6-1.6V5.6C4.9 4.7 5.6 4 6.5 4Z" />
+        <path className="nav-glyph-line" d="M14.6 4.2v3.4h3.2M11.5 9.3v6.4M8.3 12.5h6.4" />
+        <path className="nav-glyph-cut" d="M14.6 4.2v3.4h3.2M11.5 9.3v6.4M8.3 12.5h6.4" />
+      </svg>
+    )
+  }
+  return (
+    <svg className="nav-glyph" viewBox="0 0 24 24" aria-hidden="true">
+      <path className="nav-glyph-fill" d="M12 3.8 13.6 6l2.7-0.2 0.9 2.6 2.2 1.6-1.1 2.5 0.5 2.7-2.5 1.1-1.6 2.2-2.7-0.7-2.6 0.7-1.6-2.2-2.5-1.1 0.5-2.7L4.6 10l2.2-1.6 0.9-2.6 2.7 0.2L12 3.8Z" />
+      <path className="nav-glyph-line" d="M12 3.8 13.6 6l2.7-0.2 0.9 2.6 2.2 1.6-1.1 2.5 0.5 2.7-2.5 1.1-1.6 2.2-2.7-0.7-2.6 0.7-1.6-2.2-2.5-1.1 0.5-2.7L4.6 10l2.2-1.6 0.9-2.6 2.7 0.2L12 3.8Z" />
+      <circle className="nav-glyph-hole" cx="12" cy="12" r="3.1" />
+      <circle className="nav-glyph-line" cx="12" cy="12" r="3.1" />
+    </svg>
   )
 }
 
@@ -501,7 +553,6 @@ function ArticlesHome({
   articles,
   tags,
   folders,
-  notesCount,
   articleStats,
   openArticle,
   openDetails,
@@ -511,7 +562,6 @@ function ArticlesHome({
   articles: Article[]
   tags: Tag[]
   folders: Folder[]
-  notesCount: number
   articleStats: Record<string, ArticleCardStats>
   openArticle: (id: string, focusParagraphId?: string, focusQuery?: string) => void
   openDetails: (id: string) => void
@@ -544,7 +594,6 @@ function ArticlesHome({
   const selectedArticles = articles.filter((article) => selectedArticleIds.has(article.id))
   const visibleSelectedCount = sorted.filter((article) => selectedArticleIds.has(article.id)).length
   const activeArticles = articles.filter((article) => !article.isArchived)
-  const archivedArticles = articles.filter((article) => article.isArchived)
   const folderOverview = useMemo(() => {
     const createStats = () => ({ active: 0, archived: 0, total: 0, favorite: 0, latestReadAt: '' })
     const all = createStats()
@@ -666,43 +715,6 @@ function ArticlesHome({
     await onChanged()
   }
 
-  async function updateFolderFromLibrary(folder: Folder, patch: Partial<Pick<Folder, 'name' | 'colorHex' | 'coverStyle'>>) {
-    if (folder.id === 'folder_unfiled') return
-    const trimmedName = patch.name?.trim()
-    const nextPatch = {
-      ...patch,
-      ...(patch.name !== undefined ? { name: trimmedName } : {}),
-      updatedAt: nowIso(),
-    }
-    if (patch.name !== undefined && !trimmedName) return
-    await db.folders.update(folder.id, nextPatch)
-    await onChanged()
-  }
-
-  async function renameFolderFromLibrary(folder: Folder, name: string) {
-    const trimmed = name.trim()
-    if (!trimmed || folder.id === 'folder_unfiled') return
-    await db.folders.update(folder.id, { name: trimmed, updatedAt: nowIso() })
-    await onChanged()
-  }
-
-  async function deleteFolderFromLibrary(folder: Folder) {
-    if (folder.id === 'folder_unfiled') return
-    if (!window.confirm(`${t('Delete folder', '删除文件夹')} "${folder.name}"? ${t('Articles will move back to Unfiled.', '文章将移回未分类。')}`)) return
-    const timestamp = nowIso()
-    const folderArticles = await db.articles.where('folderId').equals(folder.id).toArray()
-    await db.transaction('rw', db.folders, db.articles, async () => {
-      await db.folders.update(folder.id, { deletedAt: timestamp, updatedAt: timestamp })
-      await Promise.all(
-        folderArticles
-          .filter((article) => !article.deletedAt)
-          .map((article) => db.articles.update(article.id, { folderId: 'folder_unfiled', updatedAt: timestamp })),
-      )
-    })
-    if (selectedFolderId === folder.id) setSelectedFolderId('all')
-    await onChanged()
-  }
-
   async function deleteSelectedArticles() {
     if (!selectedArticles.length) return
     if (!window.confirm(`Delete ${selectedArticles.length} selected article${selectedArticles.length === 1 ? '' : 's'}? Notes and annotations will be hidden with them.`)) return
@@ -758,7 +770,7 @@ function ArticlesHome({
   }
 
   return (
-    <section>
+    <section className="articles-page">
       {libraryMode === 'folders' && (
         <>
       <header className="page-header">
@@ -766,8 +778,9 @@ function ArticlesHome({
           <p className="eyebrow">{t('Offline library', '离线书库')}</p>
           <h1>{t('Articles', '文章')}</h1>
         </div>
-        <button className="icon-button" aria-label={t('Search', '搜索')} onClick={() => setSearchOpen(true)}>
+        <button className="article-search-entry" aria-label={t('Search Library', '搜索书库')} onClick={() => setSearchOpen(true)}>
           <Search />
+          <span>{t('Search Library', '搜索书库')}</span>
         </button>
       </header>
 
@@ -775,7 +788,7 @@ function ArticlesHome({
         <button className="continue-card" onClick={() => openArticle(continueArticle.id)}>
           <span className="eyebrow">{t('Continue Reading', '继续阅读')}</span>
           <strong>{continueArticle.title}</strong>
-          <span>{t('Paragraph', '段落')} {(continueArticle.lastReadParagraphIndex || 0) + 1}</span>
+          <span className="continue-progress-chip">{t('Paragraph', '段落')} {(continueArticle.lastReadParagraphIndex || 0) + 1}</span>
         </button>
       ) : (
         <div className="empty-state">
@@ -785,17 +798,16 @@ function ArticlesHome({
         </div>
       )}
 
-      <div className="stats-row">
-        <div><strong>{activeArticles.length}</strong><span>{t('Articles', '文章')}</span></div>
-        <div><strong>{notesCount}</strong><span>{t('Notes', '笔记')}</span></div>
-        <div><strong>{archivedArticles.length}</strong><span>{t('Archived', '已归档')}</span></div>
-      </div>
-
       <section className="folder-shelf" aria-label={t('Article folders', '文章文件夹')}>
-        <div className="section-heading folder-shelf-heading">
-          <FolderIcon />
-          <h2>{t('Folders', '文件夹')}</h2>
-          <button className="mini-icon-button" aria-label={t('Manage folders', '管理文件夹')} onClick={() => setFolderManagerOpen(true)}><Plus /></button>
+        <div className="folder-shelf-heading">
+          <div className="folder-shelf-heading-copy">
+            <span className="folder-shelf-kicker">{t('Reading shelf', '阅读书架')}</span>
+            <h2>{t('Folder shelf', '文件夹书架')}</h2>
+          </div>
+          <button className="folder-shelf-create-button" aria-label={t('Create folder', '新建文件夹')} onClick={() => setFolderManagerOpen(true)}>
+            <Plus />
+            <span>{t('New', '新建')}</span>
+          </button>
         </div>
         <div className="folder-shelf-list">
           <button
@@ -990,7 +1002,6 @@ function ArticlesHome({
       )}
       {folderManagerOpen && (
         <FolderManagerDrawer
-          folders={folders}
           newFolderName={newFolderName}
           setNewFolderName={setNewFolderName}
           newFolderColor={newFolderColor}
@@ -999,9 +1010,6 @@ function ArticlesHome({
           setNewFolderCoverStyle={setNewFolderCoverStyle}
           onClose={() => setFolderManagerOpen(false)}
           onCreate={createFolderFromLibrary}
-          onRename={renameFolderFromLibrary}
-          onUpdate={updateFolderFromLibrary}
-          onDelete={deleteFolderFromLibrary}
         />
       )}
     </section>
@@ -1138,7 +1146,6 @@ function BulkMoveArticlesDrawer({
 }
 
 function FolderManagerDrawer({
-  folders,
   newFolderName,
   setNewFolderName,
   newFolderColor,
@@ -1147,11 +1154,7 @@ function FolderManagerDrawer({
   setNewFolderCoverStyle,
   onClose,
   onCreate,
-  onRename,
-  onUpdate,
-  onDelete,
 }: {
-  folders: Folder[]
   newFolderName: string
   setNewFolderName: (value: string) => void
   newFolderColor: string
@@ -1160,11 +1163,9 @@ function FolderManagerDrawer({
   setNewFolderCoverStyle: (value: NonNullable<Folder['coverStyle']>) => void
   onClose: () => void
   onCreate: () => void
-  onRename: (folder: Folder, name: string) => void
-  onUpdate: (folder: Folder, patch: Partial<Pick<Folder, 'name' | 'colorHex' | 'coverStyle'>>) => void
-  onDelete: (folder: Folder) => void
 }) {
   const t = useUiText()
+  const normalizedNewFolderColor = normalizeHexColor(newFolderColor) || '#D9BEB9'
   return (
     <aside className="drawer-backdrop">
       <section className="note-drawer folder-manager-drawer" aria-label={t('Manage folders', '管理文件夹')}>
@@ -1183,58 +1184,54 @@ function FolderManagerDrawer({
             value={newFolderName}
             onChange={(event) => setNewFolderName(event.target.value)}
           />
-          <button className="mini-icon-button" aria-label={t('Add folder', '添加文件夹')} onClick={onCreate}><Plus /></button>
         </div>
-        <div className="folder-cover-editor">
-          <div className={`folder-cover-preview cover-${newFolderCoverStyle}`} style={{ '--folder-color': newFolderColor } as CSSProperties}>
-            <span>{newFolderName.trim() || t('New folder', '新文件夹')}</span>
-            <strong>{t('Cover', '封面')}</strong>
+        <div className="folder-visual-editor">
+          <div className={`folder-editor-preview cover-${newFolderCoverStyle}`} style={{ '--folder-color': normalizedNewFolderColor } as CSSProperties}>
+            <span className="folder-editor-preview-cover"><FolderIcon /></span>
+            <div>
+              <span>{newFolderName.trim() || t('New folder', '新文件夹')}</span>
+              <strong>{t('Cover', '封面')}</strong>
+            </div>
           </div>
-          <ColorHexField label={t('Cover color', '封面颜色')} value={newFolderColor} onChange={setNewFolderColor} />
-          <div className="folder-cover-style-row" aria-label={t('Cover style', '封面样式')}>
-            {folderCoverStyles.map((style) => (
-              <button className={newFolderCoverStyle === style.id ? 'active' : ''} key={style.id} onClick={() => setNewFolderCoverStyle(style.id)}>
-                {t(style.label[0], style.label[1])}
-              </button>
-            ))}
-          </div>
-          <div className="folder-color-row" aria-label={t('Cover color presets', '封面颜色预设')}>
-            {folderColorPresets.map((color) => (
-              <button className={newFolderColor === color ? 'active' : ''} key={color} style={{ background: color }} onClick={() => setNewFolderColor(color)} aria-label={color} />
-            ))}
-          </div>
+          <section className="folder-editor-panel">
+            <div className="folder-editor-section-title">
+              <strong>{t('Cover color', '封面颜色')}</strong>
+            </div>
+            <div className="folder-editor-color-board">
+              <label className="folder-editor-color-field">
+                <span className="folder-editor-current-color" style={{ background: normalizedNewFolderColor }} />
+                <span className="folder-editor-color-copy">
+                  <strong>{t('Cover color', '封面颜色')}</strong>
+                  <input
+                    aria-label={t('Cover color hex value', '封面颜色色号')}
+                    value={newFolderColor.toUpperCase()}
+                    onChange={(event) => {
+                      const nextValue = event.target.value.toUpperCase()
+                      setNewFolderColor(nextValue)
+                    }}
+                    onBlur={() => setNewFolderColor(normalizedNewFolderColor)}
+                  />
+                </span>
+                <input type="color" value={normalizedNewFolderColor} onChange={(event) => setNewFolderColor(event.target.value.toUpperCase())} />
+              </label>
+              <div className="folder-cover-style-row folder-editor-style-row" aria-label={t('Cover style', '封面样式')}>
+                {folderCoverStyles.map((style) => (
+                  <button className={newFolderCoverStyle === style.id ? 'active' : ''} key={style.id} onClick={() => setNewFolderCoverStyle(style.id)}>
+                    {t(style.label[0], style.label[1])}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="folder-color-row folder-editor-color-row" aria-label={t('Cover color presets', '封面颜色预设')}>
+              {folderColorPresets.map((color) => (
+                <button className={normalizedNewFolderColor === color ? 'active' : ''} key={color} style={{ background: color }} onClick={() => setNewFolderColor(color)} aria-label={color} />
+              ))}
+            </div>
+          </section>
         </div>
-        <div className="folder-record-list library-folder-list">
-          {folders.map((folder) => (
-            <article className="folder-record" key={folder.id}>
-              <FolderIcon />
-              <input
-                aria-label={`${folderDisplayName(folder, t)} ${t('folder name', '文件夹名称')}`}
-                defaultValue={folderDisplayName(folder, t)}
-                disabled={folder.id === 'folder_unfiled'}
-                onBlur={(event) => onRename(folder, event.target.value)}
-              />
-              {folder.id !== 'folder_unfiled' ? (
-                <button
-                  className="folder-record-cover"
-                  style={{ '--folder-color': folderDisplayColor(folder) } as CSSProperties}
-                  aria-label={`${folderDisplayName(folder, t)} ${t('cover color', '封面颜色')}`}
-                  onClick={() => {
-                    const currentIndex = folderColorPresets.findIndex((color) => color === folderDisplayColor(folder))
-                    onUpdate(folder, { colorHex: folderColorPresets[(currentIndex + 1) % folderColorPresets.length] })
-                  }}
-                />
-              ) : (
-                <span className="folder-record-cover" style={{ '--folder-color': folderDisplayColor(folder) } as CSSProperties} />
-              )}
-              {folder.id !== 'folder_unfiled' && (
-                <select aria-label={`${folderDisplayName(folder, t)} ${t('cover style', '封面样式')}`} value={folderDisplayCoverStyle(folder)} onChange={(event) => onUpdate(folder, { coverStyle: event.target.value as NonNullable<Folder['coverStyle']> })}>
-                  {folderCoverStyles.map((style) => <option key={style.id} value={style.id}>{t(style.label[0], style.label[1])}</option>)}
-                </select>
-              )}
-              <button className="mini-icon-button danger-mini-button" aria-label={`${t('Delete folder', '删除文件夹')} ${folderDisplayName(folder, t)}`} disabled={folder.id === 'folder_unfiled'} onClick={() => onDelete(folder)}><Trash2 /></button>
-            </article>
-          ))}
+        <div className="folder-manager-actions">
+          <button className="folder-manager-cancel-button" onClick={onClose}>{t('Cancel', '取消')}</button>
+          <button className="folder-manager-confirm-button" disabled={!newFolderName.trim()} onClick={onCreate}>{t('Confirm', '确认')}</button>
         </div>
       </section>
     </aside>
@@ -1299,6 +1296,7 @@ function SearchDrawer({ onClose, onOpenArticle }: { onClose: () => void; onOpenA
   const [statusFilter, setStatusFilter] = useState<'active' | 'favorite' | 'archived'>('active')
   const [sort, setSort] = useState<'relevance' | 'updated' | 'read'>('relevance')
   const [resultView, setResultView] = useState<'items' | 'articles'>('items')
+  const [advancedOpen, setAdvancedOpen] = useState(false)
   const [folderFilter, setFolderFilter] = useState('all')
   const [articleTagFilter, setArticleTagFilter] = useState('all')
   const [noteTagFilter, setNoteTagFilter] = useState('all')
@@ -1447,18 +1445,18 @@ function SearchDrawer({ onClose, onOpenArticle }: { onClose: () => void; onOpenA
 
   return (
     <aside className="drawer-backdrop">
-      <section className="note-drawer" aria-label="Search drawer">
+      <section className="note-drawer search-library-drawer" aria-label={t('Search drawer', '搜索抽屉')}>
         <header className="drawer-header">
           <div>
             <span className="drawer-handle" />
-            <strong>{t('Search Library', '搜索书库')}</strong>
+            <strong>{t('Search articles, paragraphs, and notes', '搜索文章、段落和笔记')}</strong>
           </div>
           <button className="icon-button" onClick={onClose} aria-label="Close"><X /></button>
         </header>
 
-        <label className="search-field">
+        <label className="search-field search-library-field">
           <Search />
-          <input autoFocus value={query} placeholder={t('Search articles, paragraphs, notes', '搜索文章、段落和笔记')} onChange={(event) => setQuery(event.target.value)} />
+          <input autoFocus value={query} placeholder={t('Search titles, body, translations, annotations, and notes', '搜索标题、正文、翻译、标注和笔记')} onChange={(event) => setQuery(event.target.value)} />
         </label>
         {recentSearches.length > 0 && (
           <div className="recent-search-row" aria-label={t('Recent searches', '最近搜索')}>
@@ -1467,28 +1465,42 @@ function SearchDrawer({ onClose, onOpenArticle }: { onClose: () => void; onOpenA
             <button className="muted-search-button" onClick={() => { setRecentSearches([]); saveRecentSearches([]) }}>{t('Clear', '清除')}</button>
           </div>
         )}
-        <select className="search-scope-select" value={scope} onChange={(event) => setScope(event.target.value as typeof scope)} aria-label={t('Search scope', '搜索范围')}>
-          <option value="all">{t('All', '全部')}</option><option value="article">{t('Articles', '文章')}</option><option value="body">{t('Body', '正文')}</option><option value="chinese">{t('Chinese Notes', '中文注释')}</option><option value="annotation">{t('Annotations', '标注')}</option><option value="note">{t('Notes', '笔记')}</option>
-        </select>
-        <div className="search-filter-row">
-          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)} aria-label={t('Article status', '文章状态')}><option value="active">{t('Active', '进行中')}</option><option value="favorite">{t('Favorites', '收藏')}</option><option value="archived">{t('Archived', '已归档')}</option></select>
-          <select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)} aria-label={t('Sort results', '结果排序')}><option value="relevance">{t('Relevance', '相关性')}</option><option value="updated">{t('Recently updated', '最近更新')}</option><option value="read">{t('Recently read', '最近阅读')}</option></select>
-          <button className="secondary-button search-clear-button" onClick={clearFilters}>{t('Clear filters', '清除筛选')}</button>
+        <div className="search-filter-stack">
+          <label className="search-view-line">
+            <span>{t('Scope', '范围')}</span>
+            <select className="search-scope-select" value={scope} onChange={(event) => setScope(event.target.value as typeof scope)} aria-label={t('Search scope', '搜索范围')}>
+              <option value="all">{t('All', '全部')}</option><option value="article">{t('Articles', '文章')}</option><option value="body">{t('Body', '正文')}</option><option value="chinese">{t('Chinese Notes', '中文注释')}</option><option value="annotation">{t('Annotations', '标注')}</option><option value="note">{t('Notes', '笔记')}</option>
+            </select>
+          </label>
+          <div className="search-filter-line">
+            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)} aria-label={t('Article status', '文章状态')}><option value="active">{t('Active', '进行中')}</option><option value="favorite">{t('Favorites', '收藏')}</option><option value="archived">{t('Archived', '已归档')}</option></select>
+            <select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)} aria-label={t('Sort results', '结果排序')}><option value="relevance">{t('Relevance', '相关性')}</option><option value="updated">{t('Recently updated', '最近更新')}</option><option value="read">{t('Recently read', '最近阅读')}</option></select>
+          </div>
         </div>
 
-        <div className="search-result-view-toggle" role="group" aria-label={t('Search result view', '搜索结果视图')}>
-          <button className={resultView === 'items' ? 'active' : ''} onClick={() => setResultView('items')}>{t('Matched items', '逐条结果')}</button>
-          <button className={resultView === 'articles' ? 'active' : ''} onClick={() => setResultView('articles')}>{t('Group by article', '按文章分组')}</button>
-        </div>
-        <div className="search-filter-row">
-          <select value={folderFilter} onChange={(event) => setFolderFilter(event.target.value)} aria-label={t('Folder', '文件夹')}><option value="all">{t('All folders', '全部文件夹')}</option>{filterFolders.map((folder) => <option key={folder.id} value={folder.id}>{folder.name}</option>)}</select>
-          <select value={articleTagFilter} onChange={(event) => setArticleTagFilter(event.target.value)} aria-label={t('Article tags', '文章标签')}><option value="all">{t('All article tags', '全部文章标签')}</option>{articleFilterTags.map((tag) => <option key={tag.id} value={tag.id}>{tag.name}</option>)}</select>
-          <select value={noteTagFilter} onChange={(event) => setNoteTagFilter(event.target.value)} aria-label={t('Note tags', '笔记标签')}><option value="all">{t('All note tags', '全部笔记标签')}</option>{noteFilterTags.map((tag) => <option key={tag.id} value={tag.id}>{tag.name}</option>)}</select>
-        </div>
+        <button className={advancedOpen ? 'search-advanced-toggle active' : 'search-advanced-toggle'} onClick={() => setAdvancedOpen((value) => !value)}>
+          <span className="search-advanced-copy">
+            <span>{t('More filters', '更多筛选')}</span>
+            <small>{t('Folder, tags, and result layout', '文件夹、标签和结果视图')}</small>
+          </span>
+          <ChevronDown />
+        </button>
+        {advancedOpen && (
+          <div className="search-advanced-panel">
+            <div className="search-result-view-toggle" role="group" aria-label={t('Search result view', '搜索结果视图')}>
+              <button className={resultView === 'items' ? 'active' : ''} onClick={() => setResultView('items')}>{t('By matched item', '按匹配项')}</button>
+              <button className={resultView === 'articles' ? 'active' : ''} onClick={() => setResultView('articles')}>{t('Organize by article', '按文章整理')}</button>
+            </div>
+            <div className="search-filter-line">
+              <select value={folderFilter} onChange={(event) => setFolderFilter(event.target.value)} aria-label={t('Folder', '文件夹')}><option value="all">{t('All folders', '全部文件夹')}</option>{filterFolders.map((folder) => <option key={folder.id} value={folder.id}>{folder.name}</option>)}</select>
+              <select value={articleTagFilter} onChange={(event) => setArticleTagFilter(event.target.value)} aria-label={t('Article tags', '文章标签')}><option value="all">{t('All article tags', '全部文章标签')}</option>{articleFilterTags.map((tag) => <option key={tag.id} value={tag.id}>{tag.name}</option>)}</select>
+              <select value={noteTagFilter} onChange={(event) => setNoteTagFilter(event.target.value)} aria-label={t('Note tags', '笔记标签')}><option value="all">{t('All note tags', '全部笔记标签')}</option>{noteFilterTags.map((tag) => <option key={tag.id} value={tag.id}>{tag.name}</option>)}</select>
+            </div>
+            <button className="secondary-button search-clear-button" onClick={clearFilters}>{t('Clear filters', '清除筛选')}</button>
+          </div>
+        )}
 
-        {query.trim().length < 2 ? (
-          <p className="hint">{t('Type at least 2 characters.', '至少输入 2 个字符。')}</p>
-        ) : results.length === 0 ? (
+        {query.trim().length < 2 ? null : results.length === 0 ? (
           <p className="hint">{t('No local results.', '没有本地结果。')}</p>
         ) : (
           resultView === 'items' ? <div className="search-result-list">
@@ -2998,7 +3010,7 @@ function AudioDrawer({
     if (!file) return
     try {
       await saveAudioAsset({
-        articleId: target.article.id,
+        article: target.article,
         paragraphId: target.kind === 'paragraph' ? target.paragraph.id : undefined,
         kind: target.kind,
         file,
@@ -3810,7 +3822,7 @@ function ManualExcerptDrawer({
 
 function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }) {
   const t = useUiText()
-  const [mode, setMode] = useState<'all' | 'notebooks'>('all')
+  const [mode, setMode] = useState<'all' | 'notebooks' | 'tags'>('all')
   const [selectedNotebookId, setSelectedNotebookId] = useState<string | null>(null)
   const [selectedNoteTagId, setSelectedNoteTagId] = useState<string | null>(null)
   const [noteSearchQuery, setNoteSearchQuery] = useState('')
@@ -3828,6 +3840,8 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
   const [newNotebookColor, setNewNotebookColor] = useState('#6D7F5F')
   const [newNotebookIcon, setNewNotebookIcon] = useState<NotebookIconId>('sentence')
   const [newNotebookInitials, setNewNotebookInitials] = useState('')
+  const [newNoteTagName, setNewNoteTagName] = useState('')
+  const [newNoteTagColor, setNewNoteTagColor] = useState('#C9DCCF')
   const [exportStatus, setExportStatus] = useState('')
   const [isExportConfirmOpen, setIsExportConfirmOpen] = useState(false)
 
@@ -3868,6 +3882,17 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
     }
     return counts
   }, [noteLinks, notes])
+
+  const noteTagCounts = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const note of notes) {
+      if (note.deletedAt) continue
+      for (const tagId of note.tagIds) {
+        counts.set(tagId, (counts.get(tagId) || 0) + 1)
+      }
+    }
+    return counts
+  }, [notes])
 
   const tagById = useMemo(() => {
     return new Map(tags.map((tag) => [tag.id, tag]))
@@ -3936,6 +3961,23 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
     setNewNotebookName('')
     setNewNotebookInitials('')
     setIsNotebookComposerOpen(false)
+    await loadReviewData()
+  }
+
+  async function createNoteTagFromShelf() {
+    const name = newNoteTagName.trim()
+    const colorHex = normalizeHexColor(newNoteTagColor)
+    if (!name || !colorHex) return
+    const timestamp = nowIso()
+    await db.tags.add({
+      id: createId('tag'),
+      type: 'note',
+      name,
+      colorHex,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    })
+    setNewNoteTagName('')
     await loadReviewData()
   }
 
@@ -4043,24 +4085,46 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
   )
 
   return (
-    <section>
+    <section className="review-page">
       <header className="page-header">
         <div>
           <p className="eyebrow">{t('Review flow', '复习流程')}</p>
-          <h1>{mode === 'all' ? t('All Notes', '全部笔记') : t('Notebooks', '笔记本')}</h1>
+          <h1>{mode === 'all' ? t('All Notes', '全部笔记') : mode === 'notebooks' ? t('Notebooks', '笔记本') : t('Tags', '标签')}</h1>
         </div>
         <button className="icon-button" aria-label={t('Export notes markdown', '导出笔记 Markdown')} onClick={() => setIsExportConfirmOpen(true)}><Download /></button>
       </header>
       {exportStatus && <p className="hint export-status">{exportStatus}</p>}
-      <div className="segmented">
+      <div className="segmented review-mode-segmented">
         <button className={mode === 'all' ? 'active' : ''} onClick={() => { setMode('all'); setSelectedNotebookId(null) }}>{t('All Notes', '全部笔记')}</button>
         <button className={mode === 'notebooks' ? 'active' : ''} onClick={() => setMode('notebooks')}>{t('Notebooks', '笔记本')}</button>
+        <button className={mode === 'tags' ? 'active' : ''} onClick={() => { setMode('tags'); setSelectedNotebookId(null) }}>{t('Tags', '标签')}</button>
       </div>
       {mode === 'notebooks' && notebookComposerPanel}
-      <div className="note-review-controls">
+      {mode === 'tags' && (
+        <section className="note-tag-composer" aria-label={t('Create note tag', '创建笔记标签')}>
+          <div className="note-tag-composer-preview" style={{ '--tag-color': normalizeHexColor(newNoteTagColor) || '#C9DCCF' } as CSSProperties}>
+            <span />
+            <div>
+              <strong>{newNoteTagName.trim() || t('New note tag', '新笔记标签')}</strong>
+              <small>{t('Note tag', '笔记标签')}</small>
+            </div>
+          </div>
+          <input aria-label={t('New note tag name', '新笔记标签名称')} placeholder={t('New note tag', '新笔记标签')} value={newNoteTagName} onChange={(event) => setNewNoteTagName(event.target.value)} />
+          <ColorHexField label={t('New note tag color', '新笔记标签颜色')} value={newNoteTagColor} onChange={setNewNoteTagColor} />
+          <button className="primary-button" disabled={!newNoteTagName.trim() || !normalizeHexColor(newNoteTagColor)} onClick={() => void createNoteTagFromShelf()} aria-label={t('Create note tag', '创建笔记标签')}><Plus /></button>
+        </section>
+      )}
+      {mode !== 'notebooks' && <div className="note-review-controls">
         <button className={favoriteOnly ? 'note-filter-button active' : 'note-filter-button'} onClick={() => setFavoriteOnly(!favoriteOnly)}>
           <Star className={favoriteOnly ? 'tiny-icon fill' : 'tiny-icon'} /> {t('Favorites', '收藏')}
         </button>
+        <label className={selectedNoteTagId ? 'note-filter-button note-tag-filter-control active' : 'note-filter-button note-tag-filter-control'}>
+          <Tags className="tiny-icon" />
+          <select value={selectedNoteTagId || ''} onChange={(event) => setSelectedNoteTagId(event.target.value || null)} aria-label={t('Filter notes', '筛选笔记')}>
+            <option value="">{t('Filter', '筛选')}</option>
+            {tags.map((tag) => <option key={tag.id} value={tag.id}>{tag.name}</option>)}
+          </select>
+        </label>
         <label className="note-sort-control">
           <span>{t('Sort', '排序')}</span>
           <select value={noteSort} onChange={(event) => setNoteSort(event.target.value as typeof noteSort)}>
@@ -4069,17 +4133,17 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
             <option value="source">{t('Source article', '来源文章')}</option>
           </select>
         </label>
-      </div>
-      <label className="search-field note-search-field">
+      </div>}
+      {mode !== 'notebooks' && <label className="search-field note-search-field">
         <Search />
         <input
           value={noteSearchQuery}
           placeholder={t('Search notes, excerpts, sources', '搜索笔记、摘录和来源')}
           onChange={(event) => setNoteSearchQuery(event.target.value)}
         />
-      </label>
+      </label>}
 
-      {(selectedNotebook || selectedNoteTag || normalizedNoteSearch || favoriteOnly) && (
+      {mode !== 'notebooks' && (selectedNotebook || selectedNoteTag || normalizedNoteSearch || favoriteOnly) && (
         <div className="active-filter-row">
           {selectedNotebook && <button onClick={() => setSelectedNotebookId(null)}>{t('Notebook', '笔记本')}：{notebookDisplayName(selectedNotebook, t)}<X /></button>}
           {selectedNoteTag && <button onClick={() => setSelectedNoteTagId(null)}>{t('Tag', '标签')}：{selectedNoteTag.name}<X /></button>}
@@ -4088,7 +4152,7 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
         </div>
       )}
 
-      {filteredNotes.length ? (
+      {mode === 'all' && (filteredNotes.length ? (
         <>
           <div className="section-title note-results-title">
             {mode === 'all' && !selectedNotebook && !selectedNoteTag && !normalizedNoteSearch && !favoriteOnly
@@ -4120,7 +4184,7 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
           <strong>{selectedNotebook || selectedNoteTag || normalizedNoteSearch || favoriteOnly ? t('No notes match this filter', '没有符合此筛选条件的笔记') : t('No saved notes yet', '还没有已保存的笔记')}</strong>
           <span>{selectedNotebook || selectedNoteTag || normalizedNoteSearch || favoriteOnly ? t('Clear the active filter/search or save more excerpts.', '清除筛选或搜索条件，或保存更多摘录。') : t('Highlight or save text from Reader to build your review flow.', '在阅读器中高亮或保存文字，建立你的复习内容。')}</span>
         </div>
-      )}
+      ))}
 
       {mode === 'notebooks' && (
         <>
@@ -4157,19 +4221,31 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
         </>
       )}
 
-      {mode === 'all' && (
+      {mode === 'tags' && (
         <>
-          <div className="section-title">{t('Pinned notebooks', '置顶笔记本')}</div>
-          <div className="notebook-list pinned-notebook-list">
-            {notebooks.map((notebook) => (
-              <button className="notebook-row pinned-notebook-row" key={notebook.id} style={{ '--notebook-color': notebook.colorHex } as CSSProperties} onClick={() => { setMode('notebooks'); setSelectedNotebookId(notebook.id) }}>
-                <span className="notebook-spine" style={{ background: notebook.colorHex }} />
-                <NotebookSignal notebook={notebook} />
-                <div><strong>{notebookDisplayName(notebook, t)}</strong><p>{notebookDisplayDescription(notebook, t)}</p></div>
-                <span className="count-pill"><strong>{notebookCounts.get(notebook.id) || 0}</strong><small>{t('notes', '条笔记')}</small></span>
-              </button>
-            ))}
-          </div>
+          <div className="section-title notebook-results-title">{t('Note tags', '笔记标签')}</div>
+          {tags.length === 0 ? (
+            <div className="empty-state note-tag-empty">
+              <Tags />
+              <strong>{t('No note tags yet', '还没有笔记标签')}</strong>
+              <span>{t('Create tags to collect notes by theme.', '创建标签，把笔记按主题收拢。')}</span>
+            </div>
+          ) : (
+            <div className="note-tag-shelf-list">
+              {tags.map((tag) => (
+                <article className="note-tag-shelf-card" key={tag.id} style={{ '--tag-color': tag.colorHex } as CSSProperties}>
+                  <button className="note-tag-shelf-main" onClick={() => { setMode('all'); setSelectedNoteTagId(tag.id) }}>
+                    <span className="note-tag-shelf-dot" />
+                    <span>
+                      <strong>{tag.name}</strong>
+                      <small>{noteTagCounts.get(tag.id) || 0} {t('notes', '条笔记')}</small>
+                    </span>
+                  </button>
+                  <span className="count-pill">{noteTagCounts.get(tag.id) || 0}</span>
+                </article>
+              ))}
+            </div>
+          )}
         </>
       )}
       {editingNote && (
@@ -5270,7 +5346,7 @@ function SettingsView({
             <div className="section-heading"><Archive /><h2>{t('Restore Preview', '恢复预览')}</h2></div>
             <div className="restore-preview-summary">
               <strong>{pendingRestore.fileName}</strong>
-              <span>{t('Exported', '导出于')} {new Date(pendingRestore.payload.exportedAt).toLocaleString()}</span>
+              <span>{t('Exported', '已导出')} {new Date(pendingRestore.payload.exportedAt).toLocaleString()}</span>
               <p>{formatBackupSummary(pendingRestore.payload.summary, t)}</p>
             </div>
             <div className="restore-conflict-list" aria-label={t('Restore changes', '恢复变更')}>
@@ -5777,7 +5853,7 @@ function SettingsView({
           </div>
           <div className="restore-preview-summary">
             <strong>{pendingRestore.fileName}</strong>
-            <span>{t('Exported', '导出于')} {new Date(pendingRestore.payload.exportedAt).toLocaleString()}</span>
+            <span>{t('Exported', '已导出')} {new Date(pendingRestore.payload.exportedAt).toLocaleString()}</span>
             <p>{formatBackupSummary(pendingRestore.payload.summary, t)}</p>
           </div>
           <div className="restore-conflict-list" aria-label={t('Restore changes', '恢复变更')}>

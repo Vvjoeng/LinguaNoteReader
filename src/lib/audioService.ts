@@ -1,22 +1,15 @@
 import { Capacitor } from '@capacitor/core'
 import { Directory, Filesystem } from '@capacitor/filesystem'
 import { createId, db, nowIso } from './db'
-import type { AudioAsset } from './types'
+import { audioPathForSlug, slugFromTitle, storedAudioFileName } from './slug'
+import type { Article, AudioAsset } from './types'
 
 const supportedAudioTypes = new Set(['audio/mpeg', 'audio/mp4', 'audio/wav', 'audio/ogg', 'audio/x-m4a'])
-const supportedExtensions = ['.mp3', '.m4a', '.wav', '.ogg']
+const supportedExtensions = ['.mp3', '.m4a', '.wav', '.ogg', '.aac']
 
 function hasSupportedExtension(fileName: string) {
   const lower = fileName.toLowerCase()
   return supportedExtensions.some((extension) => lower.endsWith(extension))
-}
-
-function safeFileName(fileName: string) {
-  return fileName
-    .split('')
-    .map((char) => (char.charCodeAt(0) < 32 || '<>:"/\\|?*'.includes(char) ? '_' : char))
-    .join('')
-    .replace(/\s+/g, '_')
 }
 
 function readFileAsDataUrl(file: File) {
@@ -33,9 +26,11 @@ function dataUrlToBase64(dataUrl: string) {
 }
 
 async function deleteStoredAudioFile(asset: AudioAsset) {
-  if (!Capacitor.isNativePlatform() || !asset.storedFileName) return
+  if (!Capacitor.isNativePlatform()) return
+  const path = asset.filePath || (asset.storedFileName ? `audio/${asset.storedFileName}` : '')
+  if (!path) return
   await Filesystem.deleteFile({
-    path: `audio/${asset.storedFileName}`,
+    path,
     directory: Directory.Data,
   }).catch(() => undefined)
 }
@@ -47,8 +42,9 @@ export function validateAudioFile(file: File) {
 }
 
 export async function saveAudioAsset(input: {
-  articleId: string
+  article: Article
   paragraphId?: string
+  paragraphIndex?: number
   kind: 'full_article' | 'paragraph'
   file: File
   note?: string
@@ -56,31 +52,43 @@ export async function saveAudioAsset(input: {
   validateAudioFile(input.file)
   const timestamp = nowIso()
   const id = createId('audio')
-  const storedFileName = `${id}_${safeFileName(input.file.name)}`
+  const slug = input.article.slug || slugFromTitle(input.article.title)
+  if (!input.article.slug) {
+    await db.articles.update(input.article.id, { slug, updatedAt: timestamp })
+  }
+  const storedFileName = storedAudioFileName({
+    kind: input.kind,
+    paragraphIndex: input.paragraphIndex,
+    originalFileName: input.file.name,
+  })
+  const filePath = audioPathForSlug(slug, storedFileName)
   const dataUrl = await readFileAsDataUrl(input.file)
   let localUri = dataUrl
 
   if (Capacitor.isNativePlatform()) {
-    const path = `audio/${storedFileName}`
     await Filesystem.writeFile({
-      path,
+      path: filePath,
       data: dataUrlToBase64(dataUrl),
       directory: Directory.Data,
       recursive: true,
     })
-    const uri = await Filesystem.getUri({ path, directory: Directory.Data })
+    const uri = await Filesystem.getUri({ path: filePath, directory: Directory.Data })
     localUri = uri.uri
   }
 
   const asset: AudioAsset = {
     id,
-    articleId: input.articleId,
+    articleId: input.article.id,
     paragraphId: input.paragraphId,
+    paragraphIndex: input.paragraphIndex,
     kind: input.kind,
+    audioType: input.kind === 'full_article' ? 'full' : 'paragraph',
     originalFileName: input.file.name,
     storedFileName,
+    filePath,
     localUri,
     mimeType: input.file.type || 'audio/mpeg',
+    size: input.file.size,
     note: input.note?.trim(),
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -88,7 +96,7 @@ export async function saveAudioAsset(input: {
 
   const existing = await db.audioAssets
     .where('articleId')
-    .equals(input.articleId)
+    .equals(input.article.id)
     .toArray()
   const replacedAssets = existing.filter((item) => !item.deletedAt && item.kind === input.kind && item.paragraphId === input.paragraphId)
   await Promise.all(replacedAssets.map(deleteStoredAudioFile))

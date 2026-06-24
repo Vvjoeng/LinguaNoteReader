@@ -1,4 +1,5 @@
 import { db, createId, nowIso } from './db'
+import { slugFromTitle, uniqueSlug } from './slug'
 import type { Article, ParsedArticle, Paragraph } from './types'
 
 export function parseArticleText(input: string): ParsedArticle {
@@ -60,9 +61,12 @@ export async function saveParsedArticle(draft: ParsedArticle) {
   const timestamp = nowIso()
   const articleId = createId('article')
   const rawText = draft.paragraphs.map((paragraph) => paragraph.text).join('\n\n')
+  const existingArticles = await db.articles.toArray()
+  const slug = uniqueSlug(slugFromTitle(draft.title.trim() || 'Untitled Article'), existingArticles.map((article) => article.slug).filter(Boolean) as string[])
   const article: Article = {
     id: articleId,
     title: draft.title.trim() || 'Untitled Article',
+    slug,
     author: draft.author?.trim(),
     source: draft.source?.trim(),
     folderId: draft.folderId || 'folder_unfiled',

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1100" viewBox="0 0 720 1100">
+  <defs>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#6f6256" flood-opacity=".10"/>
+    </filter>
+    <filter id="drawerShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="-12" stdDeviation="24" flood-color="#53483f" flood-opacity=".18"/>
+    </filter>
+    <linearGradient id="paperBg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#fbf8f3"/>
+      <stop offset=".55" stop-color="#f7f2eb"/>
+      <stop offset="1" stop-color="#f1ebe2"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="720" height="1100" fill="url(#paperBg)"/>
+  <circle cx="590" cy="70" r="160" fill="#d9beb9" opacity=".14"/>
+  <circle cx="110" cy="80" r="170" fill="#bccbd3" opacity=".16"/>
+
+  <g font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif" fill="#71776c">
+    <text x="40" y="58" font-size="18" font-weight="430" letter-spacing="2">复习流程</text>
+  </g>
+  <g font-family="'Source Han Serif SC','Noto Serif SC','Songti SC',serif" fill="#24241f">
+    <text x="40" y="132" font-size="60" font-weight="300">全部笔记</text>
+  </g>
+  <g fill="none" stroke="#4f5a50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M640 80v36"/>
+    <path d="M626 101l14 15 14-15"/>
+    <path d="M620 124h40"/>
+  </g>
+
+  <g filter="url(#softShadow)">
+    <rect x="32" y="182" width="656" height="72" rx="36" fill="#fffdf8" stroke="#e4ded3"/>
+    <rect x="38" y="188" width="318" height="60" rx="30" fill="#e8f0e7"/>
+    <text x="197" y="229" text-anchor="middle" font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif" font-size="24" font-weight="430" fill="#657a67">全部笔记</text>
+    <text x="522" y="229" text-anchor="middle" font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif" font-size="24" font-weight="430" fill="#24241f">笔记本</text>
+  </g>
+
+  <g filter="url(#softShadow)" font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif">
+    <rect x="40" y="286" width="154" height="64" rx="32" fill="#fffaf4" stroke="#eadfd5"/>
+    <path d="M73 312l8 16 18 2-13 12 4 17-16-9-16 9 4-17-13-12 18-2z" fill="none" stroke="#5f665e" stroke-width="3" stroke-linejoin="round"/>
+    <text x="126" y="327" text-anchor="middle" font-size="22" font-weight="430" fill="#4e514a">收藏</text>
+
+    <rect x="218" y="286" width="180" height="64" rx="32" fill="#e8f0e7" stroke="#d6e2d4"/>
+    <path d="M254 309h28l-11 14v18l-7 5v-23z" fill="none" stroke="#657a67" stroke-width="3" stroke-linejoin="round"/>
+    <text x="318" y="327" text-anchor="middle" font-size="22" font-weight="430" fill="#5d735f">筛选 2</text>
+    <circle cx="376" cy="306" r="11" fill="#cfa7ae"/>
+    <text x="376" y="311" text-anchor="middle" font-size="13" font-weight="600" fill="#fffaf8">2</text>
+
+    <rect x="422" y="286" width="258" height="64" rx="32" fill="#fffaf4" stroke="#eadfd5"/>
+    <text x="470" y="327" font-size="22" font-weight="430" fill="#4e514a">排序</text>
+    <rect x="545" y="297" width="112" height="42" rx="14" fill="#f3eee7"/>
+    <text x="601" y="324" text-anchor="middle" font-size="19" font-weight="430" fill="#4e514a">最近更新</text>
+    <path d="M662 314l9 9 9-9" fill="none" stroke="#555b52" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g filter="url(#softShadow)">
+    <rect x="40" y="380" width="640" height="72" rx="12" fill="#fffdf8" stroke="#e7dfd5"/>
+    <circle cx="76" cy="416" r="12" fill="none" stroke="#768b72" stroke-width="3"/>
+    <path d="M86 426l13 13" stroke="#768b72" stroke-width="3" stroke-linecap="round"/>
+    <text x="116" y="424" font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif" font-size="22" font-weight="400" fill="#7a7a72">搜索笔记、摘录和来源</text>
+  </g>
+
+  <g font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif">
+    <text x="40" y="506" font-size="18" font-weight="450" fill="#7a8175" letter-spacing="2">筛选状态</text>
+    <rect x="40" y="530" width="178" height="42" rx="21" fill="#f7f2ee" stroke="#e5d8d0"/>
+    <text x="129" y="557" text-anchor="middle" font-size="18" font-weight="400" fill="#746962">文件夹：经济学人 ×</text>
+    <rect x="232" y="530" width="190" height="42" rx="21" fill="#f3f5ee" stroke="#dce5d9"/>
+    <text x="327" y="557" text-anchor="middle" font-size="18" font-weight="400" fill="#647865">笔记本：听力难词 ×</text>
+  </g>
+
+  <g filter="url(#drawerShadow)">
+    <rect x="0" y="636" width="720" height="464" rx="34" fill="#fffdf8"/>
+    <rect x="310" y="658" width="100" height="6" rx="3" fill="#d9d2c8"/>
+    <text x="40" y="718" font-family="'Source Han Serif SC','Noto Serif SC','Songti SC',serif" font-size="34" font-weight="340" fill="#24241f">筛选笔记</text>
+    <text x="40" y="750" font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif" font-size="18" font-weight="400" fill="#777a73">按来源文件夹、笔记本或标签缩小全部笔记范围。</text>
+
+    <g font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif">
+      <text x="40" y="802" font-size="18" font-weight="500" fill="#7a8175">来源文件夹</text>
+      <rect x="40" y="820" width="132" height="44" rx="12" fill="#e8f0e7" stroke="#d5e2d2"/>
+      <text x="106" y="849" text-anchor="middle" font-size="18" font-weight="430" fill="#5d735f">经济学人</text>
+      <rect x="184" y="820" width="112" height="44" rx="12" fill="#faf7f1" stroke="#e5ded4"/>
+      <text x="240" y="849" text-anchor="middle" font-size="18" font-weight="400" fill="#716b61">卫报</text>
+      <rect x="308" y="820" width="128" height="44" rx="12" fill="#faf7f1" stroke="#e5ded4"/>
+      <text x="372" y="849" text-anchor="middle" font-size="18" font-weight="400" fill="#716b61">未分类</text>
+
+      <text x="40" y="910" font-size="18" font-weight="500" fill="#7a8175">笔记本</text>
+    </g>
+    <g font-family="'Source Han Serif SC','Noto Serif SC','Songti SC',serif">
+      <rect x="40" y="928" width="156" height="44" rx="22" fill="#f3f5ee" stroke="#dce5d9"/>
+      <text x="118" y="957" text-anchor="middle" font-size="19" font-weight="360" fill="#647865">听力难词</text>
+      <rect x="208" y="928" width="156" height="44" rx="22" fill="#faf7f1" stroke="#e5ded4"/>
+      <text x="286" y="957" text-anchor="middle" font-size="19" font-weight="360" fill="#716b61">杂志表达</text>
+      <rect x="376" y="928" width="104" height="44" rx="22" fill="#faf7f1" stroke="#e5ded4"/>
+      <text x="428" y="957" text-anchor="middle" font-size="19" font-weight="360" fill="#716b61">随机</text>
+    </g>
+
+    <g font-family="'Source Han Sans SC','Noto Sans SC','PingFang SC',sans-serif">
+      <text x="40" y="1014" font-size="18" font-weight="500" fill="#7a8175">笔记标签</text>
+      <rect x="40" y="1030" width="112" height="42" rx="21" fill="#faf7f1" stroke="#e5ded4"/>
+      <text x="96" y="1057" text-anchor="middle" font-size="17" font-weight="400" fill="#716b61">全部标签</text>
+
+      <rect x="408" y="1020" width="126" height="56" rx="14" fill="#f3f0e8"/>
+      <text x="471" y="1055" text-anchor="middle" font-size="18" font-weight="500" fill="#74695e">清除筛选</text>
+      <rect x="548" y="1020" width="132" height="56" rx="14" fill="#e8c8c9"/>
+      <text x="614" y="1055" text-anchor="middle" font-size="18" font-weight="560" fill="#6f4949">应用筛选</text>
+    </g>
+  </g>
+</svg>

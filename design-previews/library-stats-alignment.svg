@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="220" viewBox="0 0 720 220">
+  <defs>
+    <filter id="shadow" x="-20%" y="-40%" width="140%" height="180%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#5c5245" flood-opacity=".08"/>
+    </filter>
+    <linearGradient id="paper" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#fffdf8"/>
+      <stop offset="1" stop-color="#eeeae0"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="220" fill="#f7f2e8"/>
+  <g filter="url(#shadow)">
+    <rect x="44" y="52" width="632" height="116" rx="12" fill="url(#paper)" stroke="#d9d5c8"/>
+    <line x1="254.7" y1="52" x2="254.7" y2="168" stroke="#d4d0c5"/>
+    <line x1="465.3" y1="52" x2="465.3" y2="168" stroke="#d4d0c5"/>
+  </g>
+  <g stroke="#c8bfb2" stroke-dasharray="6 6">
+    <line x1="149.3" y1="44" x2="149.3" y2="176"/>
+    <line x1="360" y1="44" x2="360" y2="176"/>
+    <line x1="570.7" y1="44" x2="570.7" y2="176"/>
+  </g>
+  <g fill="none" stroke="#708170" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M100 92h30l18 18v34h-48z"/>
+    <path d="M130 92v18h18M113 123h20M113 135h16"/>
+    <rect x="310" y="91" width="34" height="54" rx="5"/>
+    <path d="M304 99h6M304 112h6M304 125h6M304 138h6M321 111h13M321 124h8M321 137h15"/>
+    <rect x="516" y="101" width="48" height="39" rx="5"/>
+    <path d="M511 94h58v13h-58zM536 123h8"/>
+  </g>
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#25231f" text-anchor="middle">
+    <text x="178" y="111" font-size="38">2</text>
+    <text x="388" y="111" font-size="38">5</text>
+    <text x="598" y="111" font-size="38">1</text>
+  </g>
+  <g font-family="'PingFang SC','Noto Sans SC',sans-serif" fill="#667a66" text-anchor="middle" font-size="20" font-weight="500">
+    <text x="178" y="140">文章</text>
+    <text x="388" y="140">笔记</text>
+    <text x="598" y="140">已归档</text>
+  </g>
+  <g font-family="'PingFang SC','Noto Sans SC',sans-serif" fill="#9c9285" font-size="14">
+    <text x="72" y="34">对齐检查：每栏图标中心 + 文字块中心在同一水平线上；数字与下方文字居中。</text>
+  </g>
+</svg>

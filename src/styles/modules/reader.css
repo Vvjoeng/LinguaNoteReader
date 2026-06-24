@@ -1,0 +1,515 @@
+/* Reader page, paragraph, annotation mark, translation, and paragraph tool styles. */
+.reader {
+  margin: -8px -2px 0;
+  color: var(--reader-text, #2c2a25);
+}
+
+.reader-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  min-height: 52px;
+  padding: 8px 0 10px;
+  backdrop-filter: blur(10px);
+}
+
+.reader-bar .icon-button {
+  width: 38px;
+  height: 38px;
+  color: color-mix(in srgb, var(--reader-accent, var(--app-accent, #6d7f5f)) 42%, #4c4a42);
+}
+
+.reader-bar .icon-button svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.55;
+}
+
+.reader-bar .text-button {
+  width: auto;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--reader-accent, var(--app-accent, #6d7f5f)) 10%, rgba(255, 253, 248, 0.72));
+  color: color-mix(in srgb, var(--reader-accent, var(--app-accent, #6d7f5f)) 50%, #5d554b);
+  font-size: 13px;
+  font-weight: 430;
+  white-space: nowrap;
+}
+
+.reader-article {
+  padding: 12px 4px 48px;
+  border-radius: 8px;
+  background: var(--reader-bg, transparent);
+  color: var(--reader-text, #2c2a25);
+}
+
+.reader-progress {
+  position: sticky;
+  top: 62px;
+  z-index: 4;
+  display: grid;
+  gap: 6px;
+  margin: -6px 2px 18px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, rgba(255, 253, 248, 0.82), rgba(250, 245, 238, 0.68)),
+    color-mix(in srgb, var(--reader-bg, #f7f2e8) 82%, #fffdf8);
+  box-shadow:
+    inset 0 0 0 1px rgba(151, 120, 122, 0.07),
+    0 6px 16px rgba(75, 66, 56, 0.038);
+  backdrop-filter: blur(12px);
+}
+
+.reader-progress > span {
+  color: color-mix(in srgb, var(--reader-accent, #6d7f5f) 38%, #77705f);
+  font-family: var(--quiet-ui, var(--interface-font, "PingFang SC", "Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif));
+  font-size: 12px;
+  font-weight: 520;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+
+.reader-progress > div {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(80, 72, 58, 0.08);
+}
+
+.reader-progress > div > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--reader-accent, #6d7f5f) 34%, #efcaca);
+  transition: width 160ms ease;
+}
+
+.reader-article h1 {
+  margin-bottom: 24px;
+  color: var(--reader-text, #25231f);
+  font-family: var(--reader-heading-font, Georgia, "Times New Roman", serif);
+  font-size: 34px;
+  line-height: 1.12;
+}
+
+.reader-article-title {
+  border-radius: 10px;
+}
+
+.reader-paragraph {
+  position: relative;
+  margin-bottom: var(--reader-paragraph-spacing, 24px);
+  padding: 18px 17px 13px;
+  border-left: 2px solid color-mix(in srgb, var(--reader-accent, #6d7f5f) 24%, transparent);
+  border-radius: 7px;
+  background:
+    linear-gradient(180deg, rgba(255, 253, 247, 0.46), rgba(255, 253, 247, 0.18)),
+    color-mix(in srgb, var(--reader-bg, #f7f2e8) 86%, #ffffff);
+  box-shadow:
+    inset 0 0 0 1px rgba(80, 72, 58, 0.055),
+    0 12px 28px rgba(85, 74, 55, 0.035);
+}
+
+.reader-search-panel {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.reader-search-field input {
+  min-height: 40px;
+  background: rgba(255, 253, 247, 0.86);
+  font-size: 14px;
+}
+
+.reader-search-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.reader-search-actions span {
+  min-width: 76px;
+  color: #6e6658;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.reader-paragraph.search-match {
+  border-radius: 8px;
+  background: rgba(232, 215, 157, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(201, 163, 72, 0.12);
+}
+
+.reader-paragraph.active-search-match {
+  background: rgba(232, 215, 157, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(201, 163, 72, 0.2);
+}
+
+.reader-search-term {
+  display: inline;
+  border-radius: 5px;
+  padding: 0 0.08em;
+  background: color-mix(in srgb, var(--reader-accent, #6d7f5f) 22%, #f3db9a);
+  box-shadow: 0 0 0 2px rgba(232, 215, 157, 0.48);
+  color: inherit;
+  font: inherit;
+}
+
+.reader-paragraph.reader-focus-flash,
+.reader-article-title.reader-focus-flash {
+  animation: reader-focus-flash 1900ms ease-out;
+}
+
+@keyframes reader-focus-flash {
+  0% {
+    background: rgba(202, 193, 216, 0.48);
+    box-shadow: inset 0 0 0 2px rgba(142, 125, 166, 0.42), 0 12px 28px rgba(142, 125, 166, 0.14);
+  }
+  42% {
+    background: rgba(188, 211, 205, 0.32);
+    box-shadow: inset 0 0 0 2px rgba(116, 151, 143, 0.26), 0 8px 22px rgba(116, 151, 143, 0.1);
+  }
+  100% {
+    background: rgba(232, 215, 157, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(201, 163, 72, 0.12), 0 0 0 rgba(142, 125, 166, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader-paragraph.reader-focus-flash,
+  .reader-article-title.reader-focus-flash {
+    animation: none;
+    background: rgba(202, 193, 216, 0.36);
+    box-shadow: inset 0 0 0 2px rgba(142, 125, 166, 0.32);
+  }
+}
+
+.reader-paragraph p {
+  margin: 0;
+  font-family: var(--reader-body-font, Georgia, "Times New Roman", serif);
+  font-size: var(--reader-font-size, 19px);
+  line-height: var(--reader-line-height, 1.74);
+}
+
+.annotation-mark {
+  --mark-color: #e8d79d;
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: inline;
+  vertical-align: baseline;
+  border: 0;
+  border-radius: 3px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  font-style: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+}
+
+.mark-highlight {
+  background: transparent;
+  box-shadow: none;
+}
+
+.annotation-mark-text {
+  display: inline;
+  font-family: inherit;
+  font-size: inherit;
+  font-style: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  vertical-align: baseline;
+}
+
+.reader-paragraph p .annotation-mark {
+  font-family: inherit;
+  font-size: inherit;
+  font-style: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+}
+
+.mark-highlight .annotation-mark-text {
+  border-radius: 3px;
+  padding: 0.02em 0.03em;
+  background: linear-gradient(
+    180deg,
+    transparent 10%,
+    color-mix(in srgb, var(--mark-color) calc(var(--mark-opacity, 0.58) * 100%), transparent) 10% 86%,
+    transparent 86%
+  );
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.mark-underline .annotation-mark-text {
+  background: transparent;
+  text-decoration-line: underline;
+  text-decoration-color: var(--mark-color);
+  text-decoration-thickness: var(--mark-underline-thickness, 2px);
+  text-underline-offset: 0.16em;
+  text-decoration-skip-ink: none;
+}
+
+.mark-underline.wavy .annotation-mark-text {
+  text-decoration-style: wavy;
+}
+
+.mark-underline.dotted .annotation-mark-text {
+  text-decoration-style: dotted;
+}
+
+.mark-comment {
+  background: rgba(109, 127, 95, 0.1);
+}
+
+.annotation-mark.mark-needs-review {
+  outline: 1px dashed rgba(154, 63, 57, 0.7);
+  outline-offset: 1px;
+}
+
+.annotation-review-warning {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid #9a3f39;
+  background: rgba(154, 63, 57, 0.09);
+  color: #803b34;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.note-marker {
+  position: relative;
+  top: -0.78em;
+  display: inline-grid;
+  width: 9px;
+  height: 9px;
+  margin-left: 2px;
+  vertical-align: baseline;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--reader-accent, var(--app-accent, #6d7f5f)) 72%, #fffdf7);
+  color: #fffdf7;
+  font-family: system-ui, sans-serif;
+  font-size: 6px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.9;
+}
+
+.paragraph-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(151, 120, 122, 0.08);
+}
+
+.paragraph-tool-button {
+  position: relative;
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 9px;
+  border: 1px solid rgba(173, 135, 141, 0.14);
+  border-radius: 999px;
+  background: rgba(248, 241, 239, 0.82);
+  color: #7a6a70;
+  font-family: var(--quiet-ui, var(--interface-font, "PingFang SC", "Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif));
+  font-size: 12.5px;
+  font-weight: 460;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  box-shadow: none;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.paragraph-tool-button:hover,
+.paragraph-tool-button:focus-visible {
+  border-color: rgba(173, 135, 141, 0.24);
+  background: rgba(244, 233, 231, 0.94);
+  color: #665760;
+}
+
+.paragraph-tool-button:active {
+  transform: translateY(1px);
+}
+
+.audio-dot {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #f7f2e8;
+  border-radius: 999px;
+  background: var(--reader-accent, #6d7f5f);
+}
+
+.audio-dot.missing {
+  border-style: dashed;
+  border-color: #9f6f78;
+  background: #f6dfe4;
+}
+
+.audio-missing-chip {
+  border-color: rgba(159, 111, 120, 0.38);
+  background: rgba(246, 223, 228, 0.72);
+  color: #7c4f59;
+}
+
+.paragraph-tool-button svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 1.7;
+  color: #8a7680;
+}
+
+.manual-excerpt-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.manual-excerpt-hint {
+  color: #7c5d3c;
+}
+
+.chinese-note {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-left: 3px solid #cdbd83;
+  background: rgba(255, 248, 223, 0.64);
+  color: color-mix(in srgb, var(--reader-text, #615942) 82%, #7b713f);
+  font-family: var(--reader-cn-font, system-ui, sans-serif);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* Quiet Paper reader refinements. */
+.reader {
+  margin: -8px -2px 0;
+}
+
+.reader-bar {
+  background: linear-gradient(180deg, rgba(251, 248, 243, 0.92), rgba(251, 248, 243, 0.62));
+}
+
+.reader-article {
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--reader-bg, transparent) 70%, transparent);
+}
+
+.reader-article h1 {
+  color: var(--reader-text, var(--quiet-ink));
+  font-family: var(--reader-heading-font, var(--quiet-display));
+  font-weight: 420;
+}
+
+.reader-paragraph p {
+  font-family: var(--reader-body-font, var(--quiet-read));
+}
+
+.reader-progress > span,
+.reader-search-actions span {
+  color: var(--quiet-muted);
+  font-weight: 500;
+}
+
+.reader-progress > div {
+  background: rgba(80, 75, 65, 0.1);
+}
+
+.reader-progress > div > span {
+  background: color-mix(in srgb, var(--reader-accent, var(--quiet-sage-deep)) 34%, #efcaca);
+}
+
+.mark-highlight {
+  background: transparent;
+  box-shadow: none;
+}
+
+.mark-highlight .annotation-mark-text {
+  background: linear-gradient(
+    180deg,
+    transparent 12%,
+    color-mix(in srgb, var(--mark-color) calc(var(--mark-opacity, 0.46) * 100%), transparent) 12% 84%,
+    transparent 84%
+  );
+}
+
+.paragraph-tool-button {
+  background: rgba(245, 235, 235, 0.34);
+  color: #7a6a70;
+}
+
+.chinese-note {
+  border-left-color: var(--quiet-blue);
+  background: rgba(188, 203, 211, 0.14);
+  color: #536269;
+}
+
+/* Quiet Paper reader refinements. */
+.reader .chinese-note {
+  padding: 13px 14px;
+  border: 0;
+  border-radius: 8px;
+  background:
+    linear-gradient(115deg, rgba(232, 200, 201, 0.18), rgba(255, 253, 248, 0.5) 58%, rgba(215, 225, 210, 0.18)),
+    rgba(255, 250, 246, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    inset 0 -10px 22px rgba(232, 200, 201, 0.08);
+  color: #665b56;
+}
+
+.reader .paragraph-actions {
+  gap: 7px;
+  margin-top: 13px;
+  border-top-color: rgba(151, 120, 122, 0.06);
+}
+
+.reader .paragraph-tool-button {
+  min-height: 31px;
+  padding: 0 10px;
+  border: 1px solid rgba(173, 135, 141, 0.1);
+  border-radius: 8px;
+  background: rgba(248, 241, 239, 0.88);
+  color: #75646a;
+  font-family: var(--font-serif-literary);
+  font-size: 12.5px;
+  font-weight: 360;
+  box-shadow: 0 1px 2px rgba(141, 100, 103, 0.035);
+}
+
+.reader .paragraph-tool-button:hover,
+.reader .paragraph-tool-button:focus-visible {
+  border-color: rgba(173, 135, 141, 0.16);
+  background: rgba(244, 233, 231, 0.96);
+  color: #665760;
+  box-shadow: 0 1px 3px rgba(141, 100, 103, 0.06);
+}
+
+.reader .paragraph-tool-button svg {
+  color: #88737b;
+  width: 12.5px;
+  height: 12.5px;
+  stroke-width: 1.55;
+}

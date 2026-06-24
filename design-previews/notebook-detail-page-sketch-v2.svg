@@ -1,0 +1,111 @@
+<svg width="390" height="844" viewBox="0 0 390 844" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="paperShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#8F6F5C" flood-opacity="0.08"/>
+    </filter>
+    <style>
+      .sans { font-family: "Source Han Sans SC", "Noto Sans SC", "PingFang SC", sans-serif; }
+      .serif { font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", serif; }
+      .title { fill: #4f4038; font-size: 25px; font-weight: 350; letter-spacing: .4px; }
+      .section { fill: #5e5046; font-size: 17px; font-weight: 420; }
+      .body { fill: #74685e; font-size: 12px; font-weight: 360; }
+      .meta { fill: #67715e; font-size: 11px; font-weight: 380; letter-spacing: .2px; }
+      .button { fill: #6b5b51; font-size: 13px; font-weight: 430; }
+      .small { fill: #8a7a70; font-size: 10px; font-weight: 360; }
+    </style>
+  </defs>
+
+  <rect width="390" height="844" rx="28" fill="#F7EFE7"/>
+  <path d="M0 0H390V844H0V0Z" fill="#F8F0E7"/>
+  <path d="M-18 152C43 113 89 127 145 99C207 68 267 66 408 108V844H-18V152Z" fill="#F3E4DD" opacity=".48"/>
+  <path d="M-8 596C76 558 154 608 232 566C289 535 335 535 404 562V844H-8V596Z" fill="#EAF0E4" opacity=".55"/>
+
+  <!-- top safe area / back -->
+  <g transform="translate(22 54)">
+    <rect x="0" y="0" width="92" height="34" rx="17" fill="#F9F3EC" stroke="#E5D7CC"/>
+    <path d="M21 11L14 17L21 23" stroke="#806F63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="32" y="22" class="sans button" font-size="12">笔记本书架</text>
+  </g>
+
+  <!-- compact hero -->
+  <g filter="url(#paperShadow)">
+    <rect x="22" y="106" width="346" height="142" rx="16" fill="#FFF9F1" stroke="#E7D9CC"/>
+    <rect x="22" y="106" width="9" height="142" rx="4.5" fill="#B7C8AE"/>
+
+    <g transform="translate(44 129)">
+      <rect x="0" y="0" width="46" height="58" rx="10" fill="#EEF3E9" stroke="#CAD9C1"/>
+      <rect x="8" y="9" width="30" height="40" rx="7" fill="#FAF6EE" stroke="#D9E4D2"/>
+      <path d="M16 31C16 25.5 19 21.5 23 21.5C27 21.5 30 25.5 30 31" stroke="#6D8065" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M16 31V38M30 31V38" stroke="#6D8065" stroke-width="1.8" stroke-linecap="round"/>
+      <rect x="12" y="36" width="8" height="10" rx="3" fill="#DDE9D5" stroke="#8CA182"/>
+      <rect x="26" y="36" width="8" height="10" rx="3" fill="#DDE9D5" stroke="#8CA182"/>
+    </g>
+
+    <text x="105" y="146" class="serif title">听力难词</text>
+    <text x="106" y="174" class="sans body">看得懂但听不出来的词和例句。</text>
+
+    <!-- edit at top-right -->
+    <g transform="translate(304 124)">
+      <rect x="0" y="0" width="42" height="30" rx="15" fill="#F6EEE5" stroke="#E2D3C6"/>
+      <path d="M15 20L16.5 15.5L25 7L29 11L20.5 19.5L15 20Z" stroke="#7C6B60" stroke-width="1.35" stroke-linejoin="round"/>
+      <path d="M23 9L27 13" stroke="#7C6B60" stroke-width="1.35" stroke-linecap="round"/>
+    </g>
+
+    <!-- metadata chip attached under copy -->
+    <g transform="translate(105 195)">
+      <rect x="0" y="0" width="213" height="32" rx="16" fill="#EEF3E9" stroke="#D7E2CF"/>
+      <circle cx="17" cy="16" r="9.5" fill="#F8F3EA" stroke="#C9D8BF"/>
+      <path d="M14 19V15C14 12.8 15.5 11.2 17.4 11.2C19.3 11.2 20.8 12.8 20.8 15V19" stroke="#718565" stroke-width="1.15" stroke-linecap="round"/>
+      <text x="34" y="20" class="serif meta">4 条笔记│2 篇来源│6月22日更新</text>
+    </g>
+  </g>
+
+  <!-- control row -->
+  <g transform="translate(22 268)">
+    <rect x="0" y="0" width="104" height="42" rx="12" fill="#FFF7EF" stroke="#E5D7CC"/>
+    <path d="M30 14C31.8 10.4 37.5 11.4 37.5 16.1C37.5 20 32 24 30 25.6C28 24 22.5 20 22.5 16.1C22.5 11.4 28.2 10.4 30 14Z" stroke="#9A706A" stroke-width="1.35" stroke-linejoin="round"/>
+    <text x="48" y="26" class="sans button">收藏</text>
+
+    <rect x="121" y="0" width="104" height="42" rx="12" fill="#FFF7EF" stroke="#E5D7CC"/>
+    <path d="M149 14H173M153 21H169M158 28H164" stroke="#7B7669" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="169" y="26" class="sans button">筛选</text>
+
+    <rect x="242" y="0" width="104" height="42" rx="12" fill="#FFF7EF" stroke="#E5D7CC"/>
+    <path d="M268 14V28M263 19L268 14L273 19M285 14V28M280 23L285 28L290 23" stroke="#7B7669" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="291" y="26" class="sans button">排序</text>
+  </g>
+
+  <!-- section title -->
+  <text x="23" y="344" class="serif section">最近笔记</text>
+  <text x="305" y="344" class="sans small">按最近更新</text>
+
+  <!-- note cards -->
+  <g filter="url(#paperShadow)">
+    <rect x="22" y="362" width="346" height="118" rx="12" fill="#FFF9F1" stroke="#E8DCCE"/>
+    <rect x="38" y="381" width="66" height="24" rx="12" fill="#F0E7F1" stroke="#E0D0E4"/>
+    <text x="52" y="397" class="serif meta" fill="#7B637C">听辨</text>
+    <text x="38" y="426" class="serif section" font-size="16">我能读懂它，但听到时总是错过</text>
+    <text x="38" y="454" class="sans body">来自《The Moon and Sixpence》 · 第 5 段</text>
+  </g>
+
+  <g filter="url(#paperShadow)">
+    <rect x="22" y="496" width="346" height="118" rx="12" fill="#FFF9F1" stroke="#E8DCCE"/>
+    <rect x="38" y="515" width="66" height="24" rx="12" fill="#EDF2E8" stroke="#D5E1CD"/>
+    <text x="52" y="531" class="serif meta">例句</text>
+    <text x="38" y="560" class="serif section" font-size="16">发音弱读时，句子边界会消失</text>
+    <text x="38" y="588" class="sans body">来自《Listening Notes》 · 第 12 段</text>
+  </g>
+
+  <g filter="url(#paperShadow)" opacity=".82">
+    <rect x="22" y="630" width="346" height="92" rx="12" fill="#FFF9F1" stroke="#E8DCCE"/>
+    <rect x="38" y="649" width="78" height="24" rx="12" fill="#F4ECE3" stroke="#E4D4C7"/>
+    <text x="52" y="665" class="serif meta" fill="#806B60">待复习</text>
+    <text x="38" y="696" class="serif section" font-size="16">根据标签筛选后，只显示本笔记本内笔记</text>
+  </g>
+
+  <!-- bottom hint: filter drawer behavior -->
+  <g transform="translate(31 758)">
+    <rect x="0" y="0" width="328" height="38" rx="19" fill="#F2E8DF" stroke="#E2D4C8" stroke-dasharray="3 4"/>
+    <text x="34" y="24" class="sans small" font-size="11">筛选抽屉：仅按笔记标签筛选，底部为“清除筛选｜应用筛选”</text>
+  </g>
+</svg>
