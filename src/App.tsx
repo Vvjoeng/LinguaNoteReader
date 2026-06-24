@@ -5125,13 +5125,6 @@ function SettingsView({
     return (
       <section>
         {renderSettingsHeader(t('Settings', '设置'), t('Local first', '本地优先'))}
-        {storageSummary && (
-          <section className="settings-overview-band">
-            <div><strong>{storageSummary.articles}</strong><span>{t('Articles', '文章')}</span></div>
-            <div><strong>{storageSummary.notes}</strong><span>{t('Notes', '笔记')}</span></div>
-            <div><strong>{storageSummary.audioAssets}</strong><span>{t('Audio', '音频')}</span></div>
-          </section>
-        )}
         <section className="settings-home-list" aria-label={t('Settings groups', '设置分组')}>
           {settingsGroups.map((group) => (
             <button className="settings-home-item" key={group.page} onClick={() => setSettingsPage(group.page)}>
