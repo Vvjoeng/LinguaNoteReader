@@ -420,11 +420,11 @@
 }
 
 .articles-page .folder-shelf-card-manageable {
-  grid-template-columns: minmax(0, 1fr) 44px auto;
+  grid-template-columns: minmax(0, 1fr) 44px minmax(80px, auto);
   min-height: 88px;
   align-items: stretch;
   gap: var(--space-1);
-  padding: 0 var(--space-2) 0 0;
+  padding: 0 var(--space-1) 0 0;
   overflow: hidden;
 }
 
@@ -514,8 +514,8 @@
 }
 
 .articles-page .folder-shelf-edit-button {
-  min-width: 44px;
-  min-height: 44px;
+  width: var(--touch-min);
+  min-height: var(--touch-min);
   display: inline-grid;
   place-items: center;
   position: relative;
@@ -527,6 +527,12 @@
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--folder-color, var(--quiet-sage-deep)) 22%, transparent),
     0 4px 10px rgba(111, 88, 72, 0.035);
+}
+
+.articles-page .folder-shelf-edit-spacer {
+  width: var(--touch-min);
+  min-height: var(--touch-min);
+  align-self: center;
 }
 
 .articles-page .folder-shelf-open:hover .folder-shelf-cover,

@@ -579,6 +579,7 @@ function ArticlesHome({
   const [selectedArticleIds, setSelectedArticleIds] = useState<Set<string>>(() => new Set())
   const [bulkMoveOpen, setBulkMoveOpen] = useState(false)
   const [folderManagerOpen, setFolderManagerOpen] = useState(false)
+  const [editingFolder, setEditingFolder] = useState<Folder | null>(null)
   const [newFolderName, setNewFolderName] = useState('')
   const [newFolderColor, setNewFolderColor] = useState('#D9BEB9')
   const [newFolderCoverStyle, setNewFolderCoverStyle] = useState<NonNullable<Folder['coverStyle']>>('spine')
@@ -627,6 +628,23 @@ function ArticlesHome({
     setSelectedFolderId(folderId)
     setLibraryMode('articles')
     setSelectedArticleIds(new Set())
+  }
+
+  function openCreateFolder() {
+    setEditingFolder(null)
+    setNewFolderName('')
+    setNewFolderColor('#D9BEB9')
+    setNewFolderCoverStyle('spine')
+    setFolderManagerOpen(true)
+  }
+
+  function openEditFolder(folder: Folder) {
+    if (folder.id === 'folder_unfiled') return
+    setEditingFolder(folder)
+    setNewFolderName(folderDisplayName(folder, t))
+    setNewFolderColor(folderDisplayColor(folder))
+    setNewFolderCoverStyle(folderDisplayCoverStyle(folder))
+    setFolderManagerOpen(true)
   }
 
   async function toggleFavorite(article: Article) {
@@ -712,6 +730,39 @@ function ArticlesHome({
       updatedAt: timestamp,
     })
     setNewFolderName('')
+    await onChanged()
+  }
+
+  async function saveFolderFromLibrary() {
+    if (!editingFolder || editingFolder.id === 'folder_unfiled') return
+    const name = newFolderName.trim()
+    if (!name) return
+    await db.folders.update(editingFolder.id, {
+      name,
+      colorHex: normalizeHexColor(newFolderColor) || folderDisplayColor(editingFolder),
+      coverStyle: newFolderCoverStyle,
+      updatedAt: nowIso(),
+    })
+    setFolderManagerOpen(false)
+    setEditingFolder(null)
+    await onChanged()
+  }
+
+  async function deleteFolderFromLibrary() {
+    if (!editingFolder || editingFolder.id === 'folder_unfiled') return
+    if (!window.confirm(`${t('Delete folder', '删除文件夹')} "${folderDisplayName(editingFolder, t)}"? ${t('Articles will move back to Unfiled.', '文章将移回未分类。')}`)) return
+    const timestamp = nowIso()
+    const folderArticles = await db.articles.where('folderId').equals(editingFolder.id).toArray()
+    await db.transaction('rw', db.folders, db.articles, async () => {
+      await db.folders.update(editingFolder.id, { deletedAt: timestamp, updatedAt: timestamp })
+      await Promise.all(
+        folderArticles
+          .filter((article) => !article.deletedAt)
+          .map((article) => db.articles.update(article.id, { folderId: 'folder_unfiled', updatedAt: timestamp })),
+      )
+    })
+    setFolderManagerOpen(false)
+    setEditingFolder(null)
     await onChanged()
   }
 
@@ -804,52 +855,66 @@ function ArticlesHome({
             <span className="folder-shelf-kicker">{t('Reading shelf', '阅读书架')}</span>
             <h2>{t('Folder shelf', '文件夹书架')}</h2>
           </div>
-          <button className="folder-shelf-create-button" aria-label={t('Create folder', '新建文件夹')} onClick={() => setFolderManagerOpen(true)}>
+          <button className="folder-shelf-create-button" aria-label={t('Create folder', '新建文件夹')} onClick={openCreateFolder}>
             <Plus />
             <span>{t('New', '新建')}</span>
           </button>
         </div>
         <div className="folder-shelf-list">
-          <button
-            className="folder-shelf-card cover-wash"
+          <article
+            className="folder-shelf-card folder-shelf-card-manageable cover-wash"
             style={{ '--folder-color': 'var(--app-accent, #D9BEB9)' } as CSSProperties}
-            onClick={() => openFolderArticles('all')}
           >
-            <span className="folder-shelf-cover"><BookText /></span>
-            <span className="folder-shelf-main">
-              <span className="folder-shelf-title">{t('All Articles', '全部文章')}</span>
-              <span className="folder-shelf-meta">
-                {folderOverview.all.active} {t('active', '进行中')} · {folderOverview.all.archived} {t('archived', '已归档')}
-              </span>
-            </span>
-            <span className="folder-shelf-side">
-              <strong>{folderOverview.all.total}</strong>
-              <span>{t('articles', '篇文章')}</span>
-            </span>
-            <ChevronRight className="folder-shelf-arrow" />
-          </button>
-          {folderOverview.folders.map(({ folder, stats }) => (
-            <button
-              className={`folder-shelf-card cover-${folderDisplayCoverStyle(folder)}`}
-              key={folder.id}
-              style={{ '--folder-color': folderDisplayColor(folder) } as CSSProperties}
-              onClick={() => openFolderArticles(folder.id)}
-            >
-              <span className="folder-shelf-cover"><FolderIcon /></span>
+            <button className="folder-shelf-open" onClick={() => openFolderArticles('all')}>
+              <span className="folder-shelf-cover"><BookText /></span>
               <span className="folder-shelf-main">
-                <span className="folder-shelf-title">{folderDisplayName(folder, t)}</span>
+                <span className="folder-shelf-title">{t('All Articles', '全部文章')}</span>
                 <span className="folder-shelf-meta">
-                  {stats.active} {t('active', '进行中')} · {stats.archived} {t('archived', '已归档')}
-                  {stats.favorite > 0 ? ` · ${stats.favorite} ${t('favorite', '收藏')}` : ''}
+                  {folderOverview.all.active} {t('active', '进行中')} · {folderOverview.all.archived} {t('archived', '已归档')}
                 </span>
-                {stats.latestReadAt && <span className="folder-shelf-date">{formatShortDateTime(stats.latestReadAt)}</span>}
               </span>
+            </button>
+            <span className="folder-shelf-edit-spacer" aria-hidden="true" />
+            <button className="folder-shelf-count-button" onClick={() => openFolderArticles('all')}>
               <span className="folder-shelf-side">
-                <strong>{stats.total}</strong>
+                <strong>{folderOverview.all.total}</strong>
                 <span>{t('articles', '篇文章')}</span>
               </span>
               <ChevronRight className="folder-shelf-arrow" />
             </button>
+          </article>
+          {folderOverview.folders.map(({ folder, stats }) => (
+            <article
+              className={`folder-shelf-card folder-shelf-card-manageable cover-${folderDisplayCoverStyle(folder)}`}
+              key={folder.id}
+              style={{ '--folder-color': folderDisplayColor(folder) } as CSSProperties}
+            >
+              <button className="folder-shelf-open" onClick={() => openFolderArticles(folder.id)}>
+                <span className="folder-shelf-cover"><FolderIcon /></span>
+                <span className="folder-shelf-main">
+                  <span className="folder-shelf-title">{folderDisplayName(folder, t)}</span>
+                  <span className="folder-shelf-meta">
+                    {stats.active} {t('active', '进行中')} · {stats.archived} {t('archived', '已归档')}
+                    {stats.favorite > 0 ? ` · ${stats.favorite} ${t('favorite', '收藏')}` : ''}
+                  </span>
+                  {stats.latestReadAt && <span className="folder-shelf-date">{formatShortDateTime(stats.latestReadAt)}</span>}
+                </span>
+              </button>
+              {folder.id === 'folder_unfiled' ? (
+                <span className="folder-shelf-edit-spacer" aria-hidden="true" />
+              ) : (
+                <button className="folder-shelf-edit-button" aria-label={`${t('Edit folder', '编辑文件夹')} ${folderDisplayName(folder, t)}`} onClick={() => openEditFolder(folder)}>
+                  <Pencil />
+                </button>
+              )}
+              <button className="folder-shelf-count-button" onClick={() => openFolderArticles(folder.id)}>
+                <span className="folder-shelf-side">
+                  <strong>{stats.total}</strong>
+                  <span>{t('articles', '篇文章')}</span>
+                </span>
+                <ChevronRight className="folder-shelf-arrow" />
+              </button>
+            </article>
           ))}
         </div>
       </section>
@@ -1002,14 +1067,17 @@ function ArticlesHome({
       )}
       {folderManagerOpen && (
         <FolderManagerDrawer
+          editingFolder={editingFolder}
           newFolderName={newFolderName}
           setNewFolderName={setNewFolderName}
           newFolderColor={newFolderColor}
           setNewFolderColor={setNewFolderColor}
           newFolderCoverStyle={newFolderCoverStyle}
           setNewFolderCoverStyle={setNewFolderCoverStyle}
-          onClose={() => setFolderManagerOpen(false)}
+          onClose={() => { setFolderManagerOpen(false); setEditingFolder(null) }}
           onCreate={createFolderFromLibrary}
+          onSave={saveFolderFromLibrary}
+          onDelete={deleteFolderFromLibrary}
         />
       )}
     </section>
@@ -1146,6 +1214,7 @@ function BulkMoveArticlesDrawer({
 }
 
 function FolderManagerDrawer({
+  editingFolder,
   newFolderName,
   setNewFolderName,
   newFolderColor,
@@ -1154,7 +1223,10 @@ function FolderManagerDrawer({
   setNewFolderCoverStyle,
   onClose,
   onCreate,
+  onSave,
+  onDelete,
 }: {
+  editingFolder: Folder | null
   newFolderName: string
   setNewFolderName: (value: string) => void
   newFolderColor: string
@@ -1163,17 +1235,20 @@ function FolderManagerDrawer({
   setNewFolderCoverStyle: (value: NonNullable<Folder['coverStyle']>) => void
   onClose: () => void
   onCreate: () => void
+  onSave: () => void
+  onDelete: () => void
 }) {
   const t = useUiText()
   const normalizedNewFolderColor = normalizeHexColor(newFolderColor) || '#D9BEB9'
+  const isEditing = Boolean(editingFolder)
   return (
     <aside className="drawer-backdrop">
-      <section className="note-drawer folder-manager-drawer" aria-label={t('Manage folders', '管理文件夹')}>
+      <section className="note-drawer folder-manager-drawer" aria-label={isEditing ? t('Edit folder', '编辑文件夹') : t('Manage folders', '管理文件夹')}>
         <header className="drawer-header">
           <div>
             <span className="drawer-handle" />
-            <strong>{t('Manage folders', '管理文件夹')}</strong>
-            <p>{t('Create shelves for articles, then move articles from each card menu or bulk actions.', '为文章创建书架；之后可在卡片菜单或批量操作中移动文章。')}</p>
+            <strong>{isEditing ? t('Edit folder', '编辑文件夹') : t('Manage folders', '管理文件夹')}</strong>
+            <p>{isEditing ? t('Rename the folder, adjust its color, or change the cover style.', '重命名文件夹，调整颜色或更换封面样式。') : t('Create shelves for articles, then move articles from each card menu or bulk actions.', '为文章创建书架；之后可在卡片菜单或批量操作中移动文章。')}</p>
           </div>
           <button className="icon-button" onClick={onClose} aria-label={t('Close', '关闭')}><X /></button>
         </header>
@@ -1230,8 +1305,17 @@ function FolderManagerDrawer({
           </section>
         </div>
         <div className="folder-manager-actions">
-          <button className="folder-manager-cancel-button" onClick={onClose}>{t('Cancel', '取消')}</button>
-          <button className="folder-manager-confirm-button" disabled={!newFolderName.trim()} onClick={onCreate}>{t('Confirm', '确认')}</button>
+          {isEditing ? (
+            <>
+              <button className="folder-manager-delete-button" onClick={onDelete}>{t('Delete', '删除')}</button>
+              <button className="folder-manager-confirm-button" disabled={!newFolderName.trim()} onClick={onSave}>{t('Save', '保存')}</button>
+            </>
+          ) : (
+            <>
+              <button className="folder-manager-cancel-button" onClick={onClose}>{t('Cancel', '取消')}</button>
+              <button className="folder-manager-confirm-button" disabled={!newFolderName.trim()} onClick={onCreate}>{t('Confirm', '确认')}</button>
+            </>
+          )}
         </div>
       </section>
     </aside>
@@ -1310,6 +1394,24 @@ function SearchDrawer({ onClose, onOpenArticle }: { onClose: () => void; onOpenA
 
   useEffect(() => {
     let cancelled = false
+    async function loadFilterOptions() {
+      const [folders, tags] = await Promise.all([
+        db.folders.orderBy('name').toArray(),
+        db.tags.orderBy('name').toArray(),
+      ])
+      if (cancelled) return
+      setFilterFolders(folders.filter((folder) => !folder.deletedAt))
+      setFilterTags(tags.filter((tag) => !tag.deletedAt))
+    }
+
+    void loadFilterOptions()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
     async function runSearch() {
       const term = query.trim().toLowerCase()
       if (term.length < 2) {
@@ -1327,8 +1429,6 @@ function SearchDrawer({ onClose, onOpenArticle }: { onClose: () => void; onOpenA
       ])
       if (cancelled) return
 
-      setFilterFolders(folders.filter((folder) => !folder.deletedAt))
-      setFilterTags(tags.filter((tag) => !tag.deletedAt))
       const activeArticles = articles.filter((article) => !article.deletedAt)
         .filter((article) => statusFilter === 'archived' ? article.isArchived : !article.isArchived)
         .filter((article) => statusFilter === 'favorite' ? article.isFavorite : true)
@@ -1466,16 +1566,29 @@ function SearchDrawer({ onClose, onOpenArticle }: { onClose: () => void; onOpenA
           </div>
         )}
         <div className="search-filter-stack">
-          <label className="search-view-line">
-            <span>{t('Scope', '范围')}</span>
+          <label className="search-filter-row">
+            <span className="search-filter-copy">
+              <strong>{t('Scope', '范围')}</strong>
+              <small>{t('Choose where the keyword should be matched', '选择关键词要匹配的位置')}</small>
+            </span>
             <select className="search-scope-select" value={scope} onChange={(event) => setScope(event.target.value as typeof scope)} aria-label={t('Search scope', '搜索范围')}>
               <option value="all">{t('All', '全部')}</option><option value="article">{t('Articles', '文章')}</option><option value="body">{t('Body', '正文')}</option><option value="chinese">{t('Chinese Notes', '中文注释')}</option><option value="annotation">{t('Annotations', '标注')}</option><option value="note">{t('Notes', '笔记')}</option>
             </select>
           </label>
-          <div className="search-filter-line">
+          <label className="search-filter-row">
+            <span className="search-filter-copy">
+              <strong>{t('Article status', '文章状态')}</strong>
+              <small>{t('Limit results by reading state', '按阅读状态缩小范围')}</small>
+            </span>
             <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)} aria-label={t('Article status', '文章状态')}><option value="active">{t('Active', '进行中')}</option><option value="favorite">{t('Favorites', '收藏')}</option><option value="archived">{t('Archived', '已归档')}</option></select>
+          </label>
+          <label className="search-filter-row">
+            <span className="search-filter-copy">
+              <strong>{t('Sort', '排序')}</strong>
+              <small>{t('Choose how matching results are ordered', '选择匹配结果的排序方式')}</small>
+            </span>
             <select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)} aria-label={t('Sort results', '结果排序')}><option value="relevance">{t('Relevance', '相关性')}</option><option value="updated">{t('Recently updated', '最近更新')}</option><option value="read">{t('Recently read', '最近阅读')}</option></select>
-          </div>
+          </label>
         </div>
 
         <button className={advancedOpen ? 'search-advanced-toggle active' : 'search-advanced-toggle'} onClick={() => setAdvancedOpen((value) => !value)}>
@@ -1487,15 +1600,37 @@ function SearchDrawer({ onClose, onOpenArticle }: { onClose: () => void; onOpenA
         </button>
         {advancedOpen && (
           <div className="search-advanced-panel">
-            <div className="search-result-view-toggle" role="group" aria-label={t('Search result view', '搜索结果视图')}>
-              <button className={resultView === 'items' ? 'active' : ''} onClick={() => setResultView('items')}>{t('By matched item', '按匹配项')}</button>
-              <button className={resultView === 'articles' ? 'active' : ''} onClick={() => setResultView('articles')}>{t('Organize by article', '按文章整理')}</button>
+            <div className="search-filter-row search-filter-row-block">
+              <span className="search-filter-copy">
+                <strong>{t('Result view', '结果视图')}</strong>
+                <small>{t('Show each match or group matches by article', '按匹配项展示，或按文章归组')}</small>
+              </span>
+              <div className="search-result-view-toggle" role="group" aria-label={t('Search result view', '搜索结果视图')}>
+                <button className={resultView === 'items' ? 'active' : ''} onClick={() => setResultView('items')}>{t('By matched item', '按匹配项')}</button>
+                <button className={resultView === 'articles' ? 'active' : ''} onClick={() => setResultView('articles')}>{t('Organize by article', '按文章整理')}</button>
+              </div>
             </div>
-            <div className="search-filter-line">
-              <select value={folderFilter} onChange={(event) => setFolderFilter(event.target.value)} aria-label={t('Folder', '文件夹')}><option value="all">{t('All folders', '全部文件夹')}</option>{filterFolders.map((folder) => <option key={folder.id} value={folder.id}>{folder.name}</option>)}</select>
+            <label className="search-filter-row">
+              <span className="search-filter-copy">
+                <strong>{t('Folder', '文件夹')}</strong>
+                <small>{t('Filter by a shelf folder', '按书架文件夹筛选')}</small>
+              </span>
+              <select value={folderFilter} onChange={(event) => setFolderFilter(event.target.value)} aria-label={t('Folder', '文件夹')}><option value="all">{t('All folders', '全部文件夹')}</option>{filterFolders.map((folder) => <option key={folder.id} value={folder.id}>{folderDisplayName(folder, t)}</option>)}</select>
+            </label>
+            <label className="search-filter-row">
+              <span className="search-filter-copy">
+                <strong>{t('Article tags', '文章标签')}</strong>
+                <small>{t('Only show articles with this tag', '仅显示带有该标签的文章')}</small>
+              </span>
               <select value={articleTagFilter} onChange={(event) => setArticleTagFilter(event.target.value)} aria-label={t('Article tags', '文章标签')}><option value="all">{t('All article tags', '全部文章标签')}</option>{articleFilterTags.map((tag) => <option key={tag.id} value={tag.id}>{tag.name}</option>)}</select>
+            </label>
+            <label className="search-filter-row">
+              <span className="search-filter-copy">
+                <strong>{t('Note tags', '笔记标签')}</strong>
+                <small>{t('Only show notes with this tag', '仅显示带有该标签的笔记')}</small>
+              </span>
               <select value={noteTagFilter} onChange={(event) => setNoteTagFilter(event.target.value)} aria-label={t('Note tags', '笔记标签')}><option value="all">{t('All note tags', '全部笔记标签')}</option>{noteFilterTags.map((tag) => <option key={tag.id} value={tag.id}>{tag.name}</option>)}</select>
-            </div>
+            </label>
             <button className="secondary-button search-clear-button" onClick={clearFilters}>{t('Clear filters', '清除筛选')}</button>
           </div>
         )}
@@ -5101,7 +5236,7 @@ function SettingsView({
     { page: 'storage', icon: <HardDrive />, title: t('Storage', '存储'), detail: t('Local database, app-private audio, backup paths', '本地数据库、应用音频和备份路径') },
     { page: 'language', icon: <Languages />, title: t('Language', '语言'), detail: settings?.language === 'zh-CN' ? '简体中文' : 'English' },
     { page: 'data', icon: <HardDrive />, title: t('Data & Privacy', '数据与隐私'), detail: t('Offline-first data ownership and network use', '离线优先的数据归属和网络使用') },
-    { page: 'account', icon: <Home />, title: t('Account', '账户'), detail: t('Local mode now, OneDrive later', '当前本地模式，稍后接入 OneDrive') },
+    { page: 'account', icon: <Home />, title: t('Account', '账户'), detail: t('Local mode, no sign-in required', '本地模式，无需登录') },
     { page: 'about', icon: <Settings />, title: t('About', '关于'), detail: 'LinguaNote Reader MVP 0.1' },
   ]
 
@@ -5385,7 +5520,7 @@ function SettingsView({
         {renderInfoList(t('Markdown export', 'Markdown 导出'), <Save />, (
           <>
             <article><strong>{t('Local path', '本地路径')}</strong><span>Documents/LinguaNote Reader/Exports/</span></article>
-            <article><strong>{t('OneDrive export', 'OneDrive 导出')}</strong><span>{t('Available after OneDrive is connected.', '连接 OneDrive 后可用。')}</span></article>
+            <article><strong>{t('Local export', '本地导出')}</strong><span>{t('Markdown files are saved to the local export folder and can be shared manually.', 'Markdown 文件会保存到本地导出文件夹，可手动分享。')}</span></article>
           </>
         ))}
         <section className="backup-history">
@@ -5494,7 +5629,7 @@ function SettingsView({
             <article><strong>{t('Imported audio', '导入的音频')}</strong><span>{t('Copied into app-controlled local storage for offline playback.', '复制到应用管理的本地存储，可离线播放。')}</span></article>
             <article><strong>{t('JSON backups', 'JSON 备份')}</strong><span>Documents/LinguaNote Reader/Backups/</span></article>
             <article><strong>{t('Markdown exports', 'Markdown 导出')}</strong><span>Documents/LinguaNote Reader/Exports/</span></article>
-            <article><strong>{t('OneDrive backups', 'OneDrive 备份')}</strong><span>{t('/Apps/LinguaNote Reader/Backups/ after OneDrive is connected.', '连接 OneDrive 后位于 /Apps/LinguaNote Reader/Backups/。')}</span></article>
+            <article><strong>{t('Local backups', '本地备份')}</strong><span>{t('JSON backup files are saved locally and can be copied elsewhere manually.', 'JSON 备份文件会保存在本地，可手动复制到其他位置。')}</span></article>
           </div>
           {storageSummary && (
             <div className="storage-stat-grid">
@@ -5506,7 +5641,7 @@ function SettingsView({
               <div><strong>{storageSummary.backupRecords}</strong><span>{t('Backups', '备份')}</span></div>
             </div>
           )}
-          <p className="hint">{t('Backups include audio metadata but not audio file binaries. Microsoft tokens are never included in local JSON backups.', '备份包含音频元数据，但不包含音频文件本体。本地 JSON 备份永远不会包含 Microsoft token。')}</p>
+          <p className="hint">{t('Backups include audio metadata but not audio file binaries. Local JSON backups do not include account credentials or private tokens.', '备份包含音频元数据，但不包含音频文件本体。本地 JSON 备份不会包含账户凭据或私密 token。')}</p>
         </section>
       </section>
     )
@@ -5540,8 +5675,8 @@ function SettingsView({
         {renderInfoList(t('Data & Privacy', '数据与隐私'), <HardDrive />, (
           <>
             <article><strong>{t('Stored on this device', '存储在此设备')}</strong><span>{t('Articles, paragraphs, notes, annotations, settings, and reading progress are stored locally in IndexedDB.', '文章、段落、笔记、标注、设置和阅读进度均本地存储在 IndexedDB 中。')}</span></article>
-            <article><strong>{t('Audio privacy', '音频隐私')}</strong><span>{t('Imported audio is copied into app-controlled storage. Local and cloud backups include metadata, not audio files.', '导入音频会复制到应用管理的存储。本地与云端备份仅包含元数据，不包含音频文件。')}</span></article>
-            <article><strong>{t('Network use', '网络使用')}</strong><span>{t('Core reading and note workflows work offline. Network is only needed for future OneDrive actions.', '核心阅读和笔记功能可离线使用。网络仅用于未来 OneDrive 操作。')}</span></article>
+            <article><strong>{t('Audio privacy', '音频隐私')}</strong><span>{t('Imported audio is copied into app-controlled storage. Local backups include metadata, not audio files.', '导入音频会复制到应用管理的存储。本地备份仅包含元数据，不包含音频文件。')}</span></article>
+            <article><strong>{t('Network use', '网络使用')}</strong><span>{t('Core reading, notes, backup, and export workflows work offline.', '核心阅读、笔记、备份和导出流程均可离线使用。')}</span></article>
           </>
         ))}
       </section>
@@ -5555,7 +5690,7 @@ function SettingsView({
         {renderInfoList(t('Account', '账户'), <Home />, (
           <>
             <article><strong>{t('Local mode', '本地模式')}</strong><span>{t('No account or sign-in is required to use LinguaNote Reader.', '使用 LinguaNote Reader 无需账户或登录。')}</span></article>
-            <article><strong>{t('OneDrive', 'OneDrive')}</strong><span>{t('Not connected. OneDrive will only be used for manual backup, restore, and export after it is connected.', '尚未连接。连接后 OneDrive 仅用于手动备份、恢复和导出。')}</span></article>
+            <article><strong>{t('Offline account model', '离线账户模式')}</strong><span>{t('No account connection is required. Data stays on this device unless you export or copy backups manually.', '无需连接账户。除非你手动导出或复制备份，数据会留在此设备。')}</span></article>
           </>
         ))}
       </section>
@@ -5590,340 +5725,6 @@ function SettingsView({
   if (settingsPage === 'data') return renderDataPage()
   if (settingsPage === 'account') return renderAccountPage()
   if (settingsPage === 'about') return renderAboutPage()
-
-  return (
-    <section>
-      <header className="page-header">
-        <div>
-          <p className="eyebrow">{t('Local first', '本地优先')}</p>
-          <h1>{t('Settings', '设置')}</h1>
-        </div>
-      </header>
-      <section className="appearance-panel settings-info-panel">
-        <div className="section-heading"><Home /><h2>{t('Account', '账户')}</h2></div>
-        <div className="settings-info-list">
-          <article><strong>{t('Local mode', '本地模式')}</strong><span>{t('No account or sign-in is required to use LinguaNote Reader.', '使用 LinguaNote Reader 无需账户或登录。')}</span></article>
-          <article><strong>{t('OneDrive', 'OneDrive')}</strong><span>{t('Not connected. OneDrive will only be used for manual backup, restore, and export after it is connected.', '尚未连接。连接后 OneDrive 仅用于手动备份、恢复和导出。')}</span></article>
-        </div>
-      </section>
-      <section className="appearance-panel settings-info-panel">
-        <div className="section-heading"><HardDrive /><h2>{t('Data & Privacy', '数据与隐私')}</h2></div>
-        <div className="settings-info-list">
-          <article><strong>{t('Stored on this device', '存储在此设备')}</strong><span>{t('Articles, paragraphs, notes, annotations, settings, and reading progress are stored locally in IndexedDB.', '文章、段落、笔记、标注、设置和阅读进度均本地存储在 IndexedDB 中。')}</span></article>
-          <article><strong>{t('Audio privacy', '音频隐私')}</strong><span>{t('Imported audio is copied into app-controlled storage. Local and cloud backups include metadata, not audio files.', '导入音频会复制到应用管理的存储。本地与云端备份仅包含元数据，不包含音频文件。')}</span></article>
-          <article><strong>{t('Network use', '网络使用')}</strong><span>{t('Core reading and note workflows work offline. Network is only needed for future OneDrive actions.', '核心阅读和笔记功能可离线使用。网络仅用于未来的 OneDrive 操作。')}</span></article>
-        </div>
-      </section>
-      <section className="appearance-panel settings-info-panel">
-        <div className="section-heading"><Settings /><h2>{t('About & Version', '关于与版本')}</h2></div>
-        <div className="settings-info-list">
-          <article><strong>LinguaNote Reader</strong><span>{t('MVP 0.1 · Android-first offline reading notebook.', 'MVP 0.1 · Android 优先的离线阅读笔记本。')}</span></article>
-          <article><strong>{t('Runtime', '运行环境')}</strong><span>{t('React, Capacitor Android, IndexedDB, and app-private audio storage.', 'React、Capacitor Android、IndexedDB 与应用私有音频存储。')}</span></article>
-        </div>
-      </section>
-      {settings && (
-        <section className="appearance-panel">
-          <div className="section-heading">
-            <Settings />
-            <h2>{t('Appearance & Typography', '外观与排版')}</h2>
-          </div>
-          <label className="setting-row">
-            <span>{t('Theme preset', '主题预设')}</span>
-            <select value={themePresets.some((item) => item.themeName === settings.themeName) ? settings.themeName : 'Custom'} onChange={(event) => applyThemePreset(event.target.value)}>
-              {themePresets.map((preset) => <option key={preset.themeName} value={preset.themeName}>{preset.themeName}</option>)}
-              <option value="Custom" disabled>{t('Custom current theme', '当前自定义主题')}</option>
-            </select>
-          </label>
-          <label className="setting-row">
-            <span>{t('Theme name', '主题名称')}</span>
-            <input value={settings.themeName} onChange={(event) => updateSetting('themeName', event.target.value)} />
-          </label>
-          <div className="theme-save-row"><input aria-label={t('New custom theme name', '新自定义主题名称')} placeholder={t('Save current colors as theme', '将当前颜色保存为主题')} value={newThemeName} onChange={(event) => setNewThemeName(event.target.value)} /><button className="mini-icon-button" aria-label={t('Save custom theme', '保存自定义主题')} onClick={saveCurrentTheme}><Plus /></button></div>{savedThemes.length > 0 && <div className="theme-record-list">{savedThemes.map((theme) => <article key={theme.id}><button onClick={() => applySavedTheme(theme)}><span style={{ background: theme.accentColor }} />{theme.name}</button><button className="mini-icon-button" aria-label={`${t('Rename theme', '重命名主题')} ${theme.name}`} onClick={() => renameSavedTheme(theme)}><Pencil /></button><button className="mini-icon-button danger-mini-button" aria-label={`${t('Delete theme', '删除主题')} ${theme.name}`} disabled={settings.themeName === theme.name} onClick={() => deleteSavedTheme(theme)}><Trash2 /></button></article>)}</div>}<div className="color-grid">
-            <label>
-              <span>{t('Paper', '纸张背景')}</span>
-              <input type="color" value={settings.readingBackgroundColor} onChange={(event) => updateSetting('readingBackgroundColor', event.target.value)} />
-            </label>
-            <label>
-              <span>{t('Text', '文字')}</span>
-              <input type="color" value={settings.readerTextColor} onChange={(event) => updateSetting('readerTextColor', event.target.value)} />
-            </label>
-            <label>
-              <span>{t('Accent', '强调色')}</span>
-              <input type="color" value={settings.accentColor} onChange={(event) => updateSetting('accentColor', event.target.value)} />
-            </label>
-          </div>
-          <label className="setting-row">
-            <span>{t('English font', '英文正文字体')}</span>
-            <select value={settings.englishFontFamily} onChange={(event) => updateSetting('englishFontFamily', event.target.value)}>
-              <option value={'Georgia, Times New Roman, serif'}>Georgia</option>
-              <option value={'Times New Roman, Times, serif'}>Times New Roman</option>
-              <option value={'Arial, Helvetica, sans-serif'}>Arial</option>
-              <option value={'system-ui, sans-serif'}>System Sans</option>
-            </select>
-          </label>
-          <label className="setting-row">
-            <span>{t('Chinese note font', '中文注释字体')}</span>
-            <select value={settings.chineseFontFamily} onChange={(event) => updateSetting('chineseFontFamily', event.target.value)}>
-              <option value={'system-ui, sans-serif'}>System Sans</option>
-              <option value={'Microsoft YaHei, system-ui, sans-serif'}>Microsoft YaHei</option>
-              <option value={'SimSun, serif'}>SimSun</option>
-              <option value={'Noto Sans CJK SC, system-ui, sans-serif'}>Noto Sans CJK</option>
-              <option value={'"Kaiti SC", "STKaiti", KaiTi, "LXGW WenKai", serif'}>{t('Handwritten Kaiti', '手写楷体')}</option>
-            </select>
-          </label>
-          <label className="setting-row">
-            <span>{t('Body size', '正文字号')} <strong>{settings.bodyFontSize}px</strong></span>
-            <input type="range" min="16" max="24" step="1" value={settings.bodyFontSize} onChange={(event) => updateSetting('bodyFontSize', Number(event.target.value))} />
-          </label>
-          <label className="setting-row">
-            <span>{t('Line height', '行高')} <strong>{settings.lineHeight.toFixed(2)}</strong></span>
-            <input type="range" min="1.4" max="2" step="0.05" value={settings.lineHeight} onChange={(event) => updateSetting('lineHeight', Number(event.target.value))} />
-          </label>
-          <label className="setting-row">
-            <span>{t('Paragraph gap', '段落间距')} <strong>{settings.paragraphSpacing}px</strong></span>
-            <input type="range" min="14" max="36" step="1" value={settings.paragraphSpacing} onChange={(event) => updateSetting('paragraphSpacing', Number(event.target.value))} />
-          </label>
-          <label className="toggle-row">
-            <span>{t('Show Chinese notes by default', '默认显示中文注释')}</span>
-            <input type="checkbox" checked={settings.defaultChineseNoteVisible} onChange={(event) => updateSetting('defaultChineseNoteVisible', event.target.checked)} />
-          </label>
-          <label className="setting-row">
-            <span>{t('Default audio speed', '默认音频速度')}</span>
-            <select
-              value={settings.defaultPlaybackSpeed}
-              onChange={(event) => updateSetting('defaultPlaybackSpeed', Number(event.target.value) as AppSettings['defaultPlaybackSpeed'])}
-            >
-              <option value={1}>1x</option>
-              <option value={1.25}>1.25x</option>
-              <option value={1.5}>1.5x</option>
-              <option value={2}>2x</option>
-            </select>
-          </label>
-        </section>
-      )}
-      {settings && (() => {
-        const annotationStyles = annotationStyleSettings(settings)
-        const renderColors = (kind: 'highlight' | 'underline') => {
-          const colors = kind === 'highlight' ? annotationStyles.highlightColors : annotationStyles.underlineColors
-          const defaultId = kind === 'highlight' ? settings.defaultHighlightColorId : settings.defaultUnderlineColorId
-          return <div className="annotation-style-list">{colors.map((color) => (
-            <article key={color.id}>
-              <input aria-label={`${color.name} name`} value={color.name} onChange={(event) => void updateAnnotationColor(kind, color.id, { name: event.target.value })} />
-              <input aria-label={`${color.name} color`} type="color" value={color.hex} onChange={(event) => void updateAnnotationColor(kind, color.id, { hex: event.target.value })} />
-              <button className={defaultId === color.id ? 'tool-chip active' : 'tool-chip'} onClick={() => void updateSetting(kind === 'highlight' ? 'defaultHighlightColorId' : 'defaultUnderlineColorId', color.id)}>{defaultId === color.id ? t('Default', '默认') : t('Set default', '设为默认')}</button>
-              <button className="mini-icon-button danger-mini-button" aria-label={`${t('Delete', '删除')} ${color.name}`} disabled={colors.length === 1} onClick={() => void deleteAnnotationColor(kind, color.id)}><Trash2 /></button>
-            </article>
-          ))}</div>
-        }
-        return <section className="appearance-panel annotation-style-manager">
-          <div className="section-heading"><Highlighter /><h2>{t('Annotation styles', '标注样式')}</h2></div>
-          <label className="setting-row"><span>{t('Highlight opacity', '高亮透明度')}</span><input type="range" min="0.2" max="0.9" step="0.05" value={annotationStyles.highlightOpacity} onChange={(event) => void updateSetting('highlightOpacity', Number(event.target.value))} /><strong>{Math.round(annotationStyles.highlightOpacity * 100)}%</strong></label>
-          <label className="setting-row"><span>{t('Underline thickness', '下划线粗细')}</span><input type="range" min="1" max="5" step="1" value={annotationStyles.underlineThickness} onChange={(event) => void updateSetting('underlineThickness', Number(event.target.value))} /><strong>{annotationStyles.underlineThickness}px</strong></label>
-          <h3>{t('Highlight colors', '高亮颜色')}</h3>
-          {renderColors('highlight')}
-          <div className="annotation-color-create"><input placeholder={t('Color name', '颜色名称')} value={newHighlightName} onChange={(event) => setNewHighlightName(event.target.value)} /><input aria-label={t('Highlight color', '高亮颜色')} type="color" value={newHighlightHex} onChange={(event) => setNewHighlightHex(event.target.value)} /><button className="mini-icon-button" aria-label={t('Add highlight color', '添加高亮颜色')} onClick={() => void addAnnotationColor('highlight')}><Plus /></button></div>
-          <h3>{t('Underline colors', '下划线颜色')}</h3>
-          {renderColors('underline')}
-          <div className="annotation-color-create"><input placeholder={t('Color name', '颜色名称')} value={newUnderlineName} onChange={(event) => setNewUnderlineName(event.target.value)} /><input aria-label={t('Underline color', '下划线颜色')} type="color" value={newUnderlineHex} onChange={(event) => setNewUnderlineHex(event.target.value)} /><button className="mini-icon-button" aria-label={t('Add underline color', '添加下划线颜色')} onClick={() => void addAnnotationColor('underline')}><Plus /></button></div>
-        </section>
-      })()}
-      {settings && (
-        <section className="appearance-panel">
-          <div className="section-heading">
-            <Languages />
-            <h2>{t('Language', '语言')}</h2>
-          </div>
-          <label className="setting-row">
-            <span>{t('Interface language', '界面语言')}</span>
-            <select value={settings.language} onChange={(event) => updateSetting('language', event.target.value as AppSettings['language'])}>
-              <option value="en">{t('English', '英文')}</option>
-              <option value="zh-CN">{t('Simplified Chinese', '简体中文')}</option>
-            </select>
-          </label>
-          <p className="hint">{t('This setting is stored in local backups.', '此设置会保存在本地备份中。')}</p>
-        </section>
-      )}
-      <section className="appearance-panel">
-        <div className="section-heading">
-          <HardDrive />
-            <h2>{t('Storage', '存储')}</h2>
-        </div>
-        <div className="storage-path-list">
-          <article><strong>{t('Local database', '本地数据库')}</strong><span>{t('IndexedDB inside the Android WebView app storage.', 'Android WebView 应用存储中的 IndexedDB。')}</span></article>
-          <article><strong>{t('Imported audio', '导入的音频')}</strong><span>{t('Copied into app-controlled local storage for offline playback.', '复制到应用管理的本地存储，可离线播放。')}</span></article>
-          <article><strong>{t('JSON backups', 'JSON 备份')}</strong><span>Documents/LinguaNote Reader/Backups/</span></article>
-          <article><strong>{t('Markdown exports', 'Markdown 导出')}</strong><span>Documents/LinguaNote Reader/Exports/</span></article>
-          <article><strong>{t('OneDrive backups', 'OneDrive 备份')}</strong><span>{t('/Apps/LinguaNote Reader/Backups/ after OneDrive is connected.', '连接 OneDrive 后位于 /Apps/LinguaNote Reader/Backups/。')}</span></article>
-        </div>
-        {storageSummary && (
-          <div className="storage-stat-grid">
-            <div><strong>{storageSummary.articles}</strong><span>{t('Articles', '文章')}</span></div>
-            <div><strong>{storageSummary.paragraphs}</strong><span>{t('Paragraphs', '段落')}</span></div>
-            <div><strong>{storageSummary.notes}</strong><span>{t('Notes', '笔记')}</span></div>
-            <div><strong>{storageSummary.annotations}</strong><span>{t('Marks', '标注')}</span></div>
-            <div><strong>{storageSummary.audioAssets}</strong><span>{t('Audio', '音频')}</span></div>
-            <div><strong>{storageSummary.backupRecords}</strong><span>{t('Backups', '备份')}</span></div>
-          </div>
-        )}
-          <p className="hint">{t('Backups include audio metadata but not audio file binaries. Microsoft tokens are never included in local JSON backups.', '备份包含音频元数据，但不包含音频文件本体。本地 JSON 备份永远不会包含 Microsoft token。')}</p>
-      </section>
-      <section className="tag-manager">
-        <div className="section-heading">
-          <Tags />
-          <h2>{t('Tags', '标签')}</h2>
-        </div>
-        <div className="tag-create-row">
-          <input aria-label={t('New tag name', '新标签名称')} placeholder={t('New tag', '新标签')} value={newTagName} onChange={(event) => setNewTagName(event.target.value)} />
-          <select aria-label={t('New tag type', '新标签类型')} value={newTagType} onChange={(event) => setNewTagType(event.target.value as Tag['type'])}>
-            <option value="article">{t('Article', '文章')}</option>
-            <option value="note">{t('Note', '笔记')}</option>
-          </select>
-          <input aria-label={t('New tag color', '新标签颜色')} type="color" value={newTagColor} onChange={(event) => setNewTagColor(event.target.value)} />
-          <button className="mini-icon-button" aria-label={t('Add tag', '添加标签')} onClick={createTag}><Plus /></button>
-        </div>
-        {tagRecords.length === 0 ? (
-          <p className="hint">{t('No tags yet.', '还没有标签。')}</p>
-        ) : (
-          <div className="tag-record-list">
-            {tagRecords.map((tag) => (
-              <article className="tag-record" key={tag.id}>
-                <input aria-label={`${tag.name} ${t('name', '名称')}`} value={tag.name} onChange={(event) => updateTag(tag, { name: event.target.value })} />
-                <select aria-label={`${tag.name} ${t('type', '类型')}`} value={tag.type} disabled>
-                  <option value="article">{t('Article', '文章')}</option>
-                  <option value="note">{t('Note', '笔记')}</option>
-                </select>
-                <input aria-label={`${tag.name} ${t('color', '颜色')}`} type="color" value={tag.colorHex} onChange={(event) => updateTag(tag, { colorHex: event.target.value })} />
-                <button className="mini-icon-button danger-mini-button" aria-label={`${t('Delete', '删除')} ${tag.name}`} onClick={() => deleteTag(tag)}><Trash2 /></button>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-      <section className="folder-manager">
-        <div className="section-heading">
-          <FolderIcon />
-          <h2>{t('Folders', '文件夹')}</h2>
-        </div>
-        <div className="folder-create-row">
-          <input aria-label={t('New folder name', '新文件夹名称')} placeholder={t('New folder', '新文件夹')} value={newFolderName} onChange={(event) => setNewFolderName(event.target.value)} />
-          <button className="mini-icon-button" aria-label={t('Add folder', '添加文件夹')} onClick={createFolder}><Plus /></button>
-        </div>
-        <div className="folder-record-list">
-          {folderRecords.map((folder) => (
-            <article className="folder-record" key={folder.id}>
-              <FolderIcon />
-              <input
-                aria-label={`${folder.name} folder name`}
-                defaultValue={folder.name}
-                disabled={folder.id === 'folder_unfiled'}
-                onBlur={(event) => updateFolder(folder, { name: event.target.value })}
-              />
-              <button
-                className="mini-icon-button danger-mini-button"
-                aria-label={`Delete folder ${folder.name}`}
-                disabled={folder.id === 'folder_unfiled'}
-                onClick={() => deleteFolder(folder)}
-              >
-                <Trash2 />
-              </button>
-            </article>
-          ))}
-        </div>
-      </section>
-      <div className="settings-list">
-        <button onClick={downloadBackup}><Archive /><span>{t('Export local JSON backup', '导出本地 JSON 备份')}</span></button>
-        <label className="file-action">
-          <Archive />
-          <span>{t('Restore local JSON backup', '恢复本地 JSON 备份')}</span>
-          <input type="file" accept="application/json,.json" onChange={(event) => { const file = event.target.files?.[0]; event.currentTarget.value = ""; void restoreBackup(file) }} />
-        </label>
-      </div>
-      {pendingRestore && (
-        <section className="restore-preview">
-          <div className="section-heading">
-            <Archive />
-            <h2>{t('Restore Preview', '恢复预览')}</h2>
-          </div>
-          <div className="restore-preview-summary">
-            <strong>{pendingRestore.fileName}</strong>
-            <span>{t('Exported', '已导出')} {new Date(pendingRestore.payload.exportedAt).toLocaleString()}</span>
-            <p>{formatBackupSummary(pendingRestore.payload.summary, t)}</p>
-          </div>
-          <div className="restore-conflict-list" aria-label={t('Restore changes', '恢复变更')}>
-            <p><strong>{t('Add', '新增')}</strong><span>{t(`${pendingRestore.preview.imported.articles} articles, ${pendingRestore.preview.imported.paragraphs} paragraphs, ${pendingRestore.preview.imported.notes} notes, ${pendingRestore.preview.imported.annotations} marks, and ${pendingRestore.preview.imported.audioAssets} audio records.`, `${pendingRestore.preview.imported.articles} 篇文章、${pendingRestore.preview.imported.paragraphs} 个段落、${pendingRestore.preview.imported.notes} 条笔记、${pendingRestore.preview.imported.annotations} 个标注和 ${pendingRestore.preview.imported.audioAssets} 条音频记录。`)}</span></p>
-            <p><strong>{t('Add', '新增')}</strong><span>{t(`${pendingRestore.preview.imported.notebooks} notebooks, ${pendingRestore.preview.imported.folders} folders, and ${pendingRestore.preview.imported.articleTags + pendingRestore.preview.imported.noteTags} tags.`, `${pendingRestore.preview.imported.notebooks} 个笔记本、${pendingRestore.preview.imported.folders} 个文件夹和 ${pendingRestore.preview.imported.articleTags + pendingRestore.preview.imported.noteTags} 个标签。`)}</span></p>
-            {pendingRestore.preview.skipped.articles > 0 && <p><strong>{t('Skip', '跳过')}</strong><span>{t(`${pendingRestore.preview.skipped.articles} duplicate article${pendingRestore.preview.skipped.articles === 1 ? '' : 's'} and their linked content.`, `${pendingRestore.preview.skipped.articles} 篇重复文章及其关联内容。`)}</span></p>}
-            {pendingRestore.preview.skipped.notebooks + pendingRestore.preview.skipped.folders + pendingRestore.preview.skipped.tags > 0 && <p><strong>{t('Skip', '跳过')}</strong><span>{t(`${pendingRestore.preview.skipped.notebooks} notebooks, ${pendingRestore.preview.skipped.folders} folders, and ${pendingRestore.preview.skipped.tags} tags already stored on this device.`, `${pendingRestore.preview.skipped.notebooks} 个笔记本、${pendingRestore.preview.skipped.folders} 个文件夹和 ${pendingRestore.preview.skipped.tags} 个本机已有标签。`)}</span></p>}
-            {pendingRestore.preview.renamedArticleCopies > 0 && <p><strong>{t('Rename', '重命名')}</strong><span>{t(`${pendingRestore.preview.renamedArticleCopies} same-title article${pendingRestore.preview.renamedArticleCopies === 1 ? '' : 's'} with (Imported).`, `${pendingRestore.preview.renamedArticleCopies} 篇同名文章会添加“(Imported)”后缀。`)}</span></p>}
-            {pendingRestore.preview.imported.audioAssets > 0 && <p><strong>{t('Audio', '音频')}</strong><span>{t('Audio metadata will be restored, but audio files are not included in local backups and must be re-imported.', '会恢复音频 metadata，但本地备份不包含音频文件，需要重新导入后才能播放。')}</span></p>}
-          </div>
-          {pendingRestore.preview.willOverwriteSettings ? (
-            <label className="toggle-row">
-              <span>{t('Replace appearance and language settings', '替换外观和语言设置')}</span>
-              <input
-                type="checkbox"
-                checked={pendingRestore.applySettings}
-                onChange={(event) => setPendingRestore({ ...pendingRestore, applySettings: event.target.checked })}
-              />
-            </label>
-          ) : (
-            <p className="hint">{t('This backup does not include appearance or language settings.', '此备份不包含外观或语言设置。')}</p>
-          )}
-          <div className="restore-preview-actions">
-            <button className="secondary-button" onClick={() => setPendingRestore(null)}>{t('Cancel', '取消')}</button>
-            <button className="primary-button" onClick={confirmRestoreBackup}>{t('Import backup', '导入备份')}</button>
-          </div>
-        </section>
-      )}
-      {restoreConfirmationOpen && pendingRestore && (
-        <RestoreConfirmationDrawer
-          fileName={pendingRestore.fileName}
-          preview={pendingRestore.preview}
-          applySettings={pendingRestore.applySettings}
-          isRestoring={isRestoring}
-          onClose={() => !isRestoring && setRestoreConfirmationOpen(false)}
-          onConfirm={confirmRestoreBackup}
-        />
-      )}      {backupStatus && <p className="hint restore-status">{backupStatus}</p>}
-      {restoreStatus && <p className="hint restore-status">{restoreStatus}</p>}
-      <section className="backup-history">
-        <h2>{t('Recent Exports', '最近导出')}</h2>
-        {exportRecords.length === 0 ? (
-          <p className="hint">{t('No export records yet.', '还没有导出记录。')}</p>
-        ) : (
-          <div className="backup-record-list">
-            {exportRecords.map((record) => (
-              <article className="backup-record" key={record.id}>
-                <div>
-                  <strong>{record.fileName}</strong>
-                  <span>{new Date(record.createdAt).toLocaleString()}</span>
-                </div>
-                <p>{formatExportKind(record.kind, t)} · {formatRecordStatus(record.status, t)}</p>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-      <section className="backup-history">
-        <h2>{t('Recent Backups', '最近备份')}</h2>
-        {backupRecords.length === 0 ? (
-          <p className="hint">{t('No backup records yet.', '还没有备份记录。')}</p>
-        ) : (
-          <div className="backup-record-list">
-            {backupRecords.map((record) => (
-              <article className="backup-record" key={record.id}>
-                <div>
-                  <strong>{record.fileName}</strong>
-                  <span>{new Date(record.createdAt).toLocaleString()}</span>
-                </div>
-                <p>{formatBackupSummary(record.summary, t)}</p>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-    </section>
-  )
 }
 
 function RestoreConfirmationDrawer({

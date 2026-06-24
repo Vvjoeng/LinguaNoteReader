@@ -694,6 +694,12 @@ span.notebook-chip {
   box-shadow: inset 0 0 0 1px rgba(161, 94, 94, 0.13);
 }
 
+.folder-manager-delete-button {
+  background: rgba(176, 86, 78, 0.1);
+  color: #8d4a43;
+  box-shadow: inset 0 0 0 1px rgba(176, 86, 78, 0.18);
+}
+
 .folder-manager-confirm-button:disabled {
   cursor: not-allowed;
   opacity: 0.48;
@@ -912,19 +918,6 @@ span.notebook-chip {
   box-shadow:
     0 22px 56px rgba(36, 34, 30, 0.26),
     inset 0 0 0 1px rgba(134, 96, 88, 0.12);
-}
-
-.confirm-cloud {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 118px;
-  background:
-    radial-gradient(circle at 18% 82%, rgba(255, 253, 248, 0.92) 0 30px, transparent 31px),
-    radial-gradient(circle at 34% 70%, rgba(255, 253, 248, 0.88) 0 38px, transparent 39px),
-    radial-gradient(circle at 52% 82%, rgba(255, 253, 248, 0.9) 0 30px, transparent 31px),
-    radial-gradient(circle at 76% 70%, rgba(255, 253, 248, 0.82) 0 42px, transparent 43px),
-    linear-gradient(180deg, rgba(248, 211, 209, 0.68), rgba(255, 253, 248, 0));
-  pointer-events: none;
 }
 
 .confirm-icon {

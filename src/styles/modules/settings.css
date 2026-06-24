@@ -1,13 +1,4 @@
 /* Settings, storage, backup, tags, folders, and theme-management styles. */
-.appearance-panel {
-  display: grid;
-  gap: var(--ui-content-gap);
-  margin-bottom: var(--ui-section-gap);
-  padding: var(--ui-card-padding);
-  border-radius: var(--ui-card-radius);
-  background: rgba(255, 253, 247, 0.72);
-  box-shadow: inset 0 0 0 1px rgba(80, 72, 58, 0.1);
-}
 
 .settings-page-header {
   align-items: center;
