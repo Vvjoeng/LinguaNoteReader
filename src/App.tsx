@@ -8,7 +8,6 @@ import {
   BookText,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
   CaseSensitive,
   Download,
   Folder as FolderIcon,
@@ -1380,7 +1379,7 @@ function SearchDrawer({ onClose, onOpenArticle }: { onClose: () => void; onOpenA
   const [statusFilter, setStatusFilter] = useState<'active' | 'favorite' | 'archived'>('active')
   const [sort, setSort] = useState<'relevance' | 'updated' | 'read'>('relevance')
   const [resultView, setResultView] = useState<'items' | 'articles'>('items')
-  const [advancedOpen, setAdvancedOpen] = useState(false)
+  const [filterPageOpen, setFilterPageOpen] = useState(false)
   const [folderFilter, setFolderFilter] = useState('all')
   const [articleTagFilter, setArticleTagFilter] = useState('all')
   const [noteTagFilter, setNoteTagFilter] = useState('all')
@@ -1529,6 +1528,20 @@ function SearchDrawer({ onClose, onOpenArticle }: { onClose: () => void; onOpenA
     setNoteTagFilter('all')
   }
 
+  const selectedFilterFolder = filterFolders.find((folder) => folder.id === folderFilter)
+  const selectedArticleFilterTag = articleFilterTags.find((tag) => tag.id === articleTagFilter)
+  const selectedNoteFilterTag = noteFilterTags.find((tag) => tag.id === noteTagFilter)
+  const statusFilterLabel = statusFilter === 'favorite' ? t('Favorites', '收藏') : statusFilter === 'archived' ? t('Archived', '已归档') : ''
+  const sortFilterLabel = sort === 'updated' ? t('Recently updated', '最近更新') : sort === 'read' ? t('Recently read', '最近阅读') : ''
+  const advancedFilterSummary = [
+    statusFilterLabel,
+    sortFilterLabel,
+    resultView === 'articles' ? t('Grouped by article', '按文章整理') : '',
+    selectedFilterFolder ? folderDisplayName(selectedFilterFolder, t) : '',
+    selectedArticleFilterTag?.name || '',
+    selectedNoteFilterTag?.name || '',
+  ].filter(Boolean)
+  const advancedFilterCount = advancedFilterSummary.length
   const visibleResults = results.slice(0, resultLimit)
   const hasMoreResults = results.length > visibleResults.length
   const groupedResults = Array.from(visibleResults.reduce((groups, result) => {
@@ -1542,6 +1555,7 @@ function SearchDrawer({ onClose, onOpenArticle }: { onClose: () => void; onOpenA
     rememberSearch(term)
     onOpenArticle(result, term)
   }
+  const filterSummaryLabel = advancedFilterSummary.length > 0 ? advancedFilterSummary.join(' · ') : t('Folder, tags, and result layout', '文件夹、标签和结果视图')
 
   return (
     <aside className="drawer-backdrop">
@@ -1549,57 +1563,31 @@ function SearchDrawer({ onClose, onOpenArticle }: { onClose: () => void; onOpenA
         <header className="drawer-header">
           <div>
             <span className="drawer-handle" />
-            <strong>{t('Search articles, paragraphs, and notes', '搜索文章、段落和笔记')}</strong>
+            <strong>{filterPageOpen ? t('Search filters', '搜索筛选') : t('Search articles, paragraphs, and notes', '搜索文章、段落和笔记')}</strong>
+            <p>{filterPageOpen ? t('Refine folders, tags, and result layout inside this full-screen drawer.', '在全屏抽屉内细化文件夹、标签和结果视图。') : t('Search local articles, body text, annotations, and notes.', '搜索本地文章、正文、标注和笔记。')}</p>
           </div>
-          <button className="icon-button" onClick={onClose} aria-label="Close"><X /></button>
+          <div className="drawer-header-actions">
+            {filterPageOpen && <button className="icon-button" onClick={() => setFilterPageOpen(false)} aria-label={t('Back to search', '返回搜索')}><ChevronLeft /></button>}
+            <button className="icon-button" onClick={onClose} aria-label="Close"><X /></button>
+          </div>
         </header>
 
-        <label className="search-field search-library-field">
-          <Search />
-          <input autoFocus value={query} placeholder={t('Search titles, body, translations, annotations, and notes', '搜索标题、正文、翻译、标注和笔记')} onChange={(event) => setQuery(event.target.value)} />
-        </label>
-        {recentSearches.length > 0 && (
-          <div className="recent-search-row" aria-label={t('Recent searches', '最近搜索')}>
-            <span>{t('Recent', '最近')}</span>
-            {recentSearches.map((item) => <button key={item} onClick={() => setQuery(item)}>{item}</button>)}
-            <button className="muted-search-button" onClick={() => { setRecentSearches([]); saveRecentSearches([]) }}>{t('Clear', '清除')}</button>
-          </div>
-        )}
-        <div className="search-filter-stack">
-          <label className="search-filter-row">
-            <span className="search-filter-copy">
-              <strong>{t('Scope', '范围')}</strong>
-              <small>{t('Choose where the keyword should be matched', '选择关键词要匹配的位置')}</small>
-            </span>
-            <select className="search-scope-select" value={scope} onChange={(event) => setScope(event.target.value as typeof scope)} aria-label={t('Search scope', '搜索范围')}>
-              <option value="all">{t('All', '全部')}</option><option value="article">{t('Articles', '文章')}</option><option value="body">{t('Body', '正文')}</option><option value="chinese">{t('Chinese Notes', '中文注释')}</option><option value="annotation">{t('Annotations', '标注')}</option><option value="note">{t('Notes', '笔记')}</option>
-            </select>
-          </label>
-          <label className="search-filter-row">
-            <span className="search-filter-copy">
-              <strong>{t('Article status', '文章状态')}</strong>
-              <small>{t('Limit results by reading state', '按阅读状态缩小范围')}</small>
-            </span>
-            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)} aria-label={t('Article status', '文章状态')}><option value="active">{t('Active', '进行中')}</option><option value="favorite">{t('Favorites', '收藏')}</option><option value="archived">{t('Archived', '已归档')}</option></select>
-          </label>
-          <label className="search-filter-row">
-            <span className="search-filter-copy">
-              <strong>{t('Sort', '排序')}</strong>
-              <small>{t('Choose how matching results are ordered', '选择匹配结果的排序方式')}</small>
-            </span>
-            <select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)} aria-label={t('Sort results', '结果排序')}><option value="relevance">{t('Relevance', '相关性')}</option><option value="updated">{t('Recently updated', '最近更新')}</option><option value="read">{t('Recently read', '最近阅读')}</option></select>
-          </label>
-        </div>
-
-        <button className={advancedOpen ? 'search-advanced-toggle active' : 'search-advanced-toggle'} onClick={() => setAdvancedOpen((value) => !value)}>
-          <span className="search-advanced-copy">
-            <span>{t('More filters', '更多筛选')}</span>
-            <small>{t('Folder, tags, and result layout', '文件夹、标签和结果视图')}</small>
-          </span>
-          <ChevronDown />
-        </button>
-        {advancedOpen && (
-          <div className="search-advanced-panel">
+        {filterPageOpen ? (
+          <div className="search-filter-page">
+            <label className="search-filter-row">
+              <span className="search-filter-copy">
+                <strong>{t('Article status', '文章状态')}</strong>
+                <small>{t('Limit results by reading state', '按阅读状态缩小范围')}</small>
+              </span>
+              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)} aria-label={t('Article status', '文章状态')}><option value="active">{t('Active', '进行中')}</option><option value="favorite">{t('Favorites', '收藏')}</option><option value="archived">{t('Archived', '已归档')}</option></select>
+            </label>
+            <label className="search-filter-row">
+              <span className="search-filter-copy">
+                <strong>{t('Sort', '排序')}</strong>
+                <small>{t('Choose how matching results are ordered', '选择匹配结果的排序方式')}</small>
+              </span>
+              <select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)} aria-label={t('Sort results', '结果排序')}><option value="relevance">{t('Relevance', '相关性')}</option><option value="updated">{t('Recently updated', '最近更新')}</option><option value="read">{t('Recently read', '最近阅读')}</option></select>
+            </label>
             <div className="search-filter-row search-filter-row-block">
               <span className="search-filter-copy">
                 <strong>{t('Result view', '结果视图')}</strong>
@@ -1631,20 +1619,57 @@ function SearchDrawer({ onClose, onOpenArticle }: { onClose: () => void; onOpenA
               </span>
               <select value={noteTagFilter} onChange={(event) => setNoteTagFilter(event.target.value)} aria-label={t('Note tags', '笔记标签')}><option value="all">{t('All note tags', '全部笔记标签')}</option>{noteFilterTags.map((tag) => <option key={tag.id} value={tag.id}>{tag.name}</option>)}</select>
             </label>
-            <button className="secondary-button search-clear-button" onClick={clearFilters}>{t('Clear filters', '清除筛选')}</button>
-          </div>
-        )}
-
-        {query.trim().length < 2 ? null : results.length === 0 ? (
-          <p className="hint">{t('No local results.', '没有本地结果。')}</p>
-        ) : (
-          resultView === 'items' ? <div className="search-result-list">
-              {visibleResults.map((result) => <button className="search-result" key={result.id} onClick={() => openSearchResult(result)}><span>{searchResultKindLabel(result.kind, t)}</span><strong>{result.title}</strong><small>{result.detail}</small><p>{renderSearchHighlightedText(result.snippet, query, `search-${result.id}`)}</p></button>)}
-            </div> : <div className="search-group-list">
-              {groupedResults.map((group) => <section className="search-result-group" key={group.articleId}><header><strong>{group.title}</strong><span>{group.results.length}</span></header>{group.results.map((result) => <button className="search-result" key={result.id} onClick={() => openSearchResult(result)}><span>{searchResultKindLabel(result.kind, t)}</span><small>{result.detail}</small><p>{renderSearchHighlightedText(result.snippet, query, `search-${result.id}`)}</p></button>)}</section>)}
+            <div className="search-filter-actions">
+              <button className="secondary-button search-clear-button" onClick={clearFilters}>{t('Clear filters', '清除筛选')}</button>
+              <button className="primary-button" onClick={() => setFilterPageOpen(false)}>{t('Apply filters', '应用筛选')}</button>
             </div>
+          </div>
+        ) : (
+          <>
+            <label className="search-field search-library-field">
+              <Search />
+              <input autoFocus value={query} placeholder={t('Search titles, body, translations, annotations, and notes', '搜索标题、正文、翻译、标注和笔记')} onChange={(event) => setQuery(event.target.value)} />
+            </label>
+            {recentSearches.length > 0 && (
+              <div className="recent-search-row" aria-label={t('Recent searches', '最近搜索')}>
+                <span>{t('Recent', '最近')}</span>
+                {recentSearches.map((item) => <button key={item} onClick={() => setQuery(item)}>{item}</button>)}
+                <button className="muted-search-button" onClick={() => { setRecentSearches([]); saveRecentSearches([]) }}>{t('Clear', '清除')}</button>
+              </div>
+            )}
+            <div className="search-filter-stack">
+              <label className="search-filter-row">
+                <span className="search-filter-copy">
+                  <strong>{t('Scope', '范围')}</strong>
+                  <small>{t('Choose where the keyword should be matched', '选择关键词要匹配的位置')}</small>
+                </span>
+                <select className="search-scope-select" value={scope} onChange={(event) => setScope(event.target.value as typeof scope)} aria-label={t('Search scope', '搜索范围')}>
+                  <option value="all">{t('All', '全部')}</option><option value="article">{t('Articles', '文章')}</option><option value="body">{t('Body', '正文')}</option><option value="chinese">{t('Chinese Notes', '中文注释')}</option><option value="annotation">{t('Annotations', '标注')}</option><option value="note">{t('Notes', '笔记')}</option>
+                </select>
+              </label>
+            </div>
+
+            <button className={advancedFilterCount > 0 ? 'search-advanced-toggle active' : 'search-advanced-toggle'} onClick={() => setFilterPageOpen(true)}>
+              <span className="search-advanced-copy">
+                <span>{t('Filters', '筛选')}</span>
+                <small>{filterSummaryLabel}</small>
+              </span>
+              {advancedFilterCount > 0 && <span className="search-filter-count">{advancedFilterCount}</span>}
+              <ChevronRight />
+            </button>
+
+            {query.trim().length < 2 ? null : results.length === 0 ? (
+              <p className="hint">{t('No local results.', '没有本地结果。')}</p>
+            ) : (
+              resultView === 'items' ? <div className="search-result-list">
+                  {visibleResults.map((result) => <button className="search-result" key={result.id} onClick={() => openSearchResult(result)}><span>{searchResultKindLabel(result.kind, t)}</span><strong>{result.title}</strong><small>{result.detail}</small><p>{renderSearchHighlightedText(result.snippet, query, `search-${result.id}`)}</p></button>)}
+                </div> : <div className="search-group-list">
+                  {groupedResults.map((group) => <section className="search-result-group" key={group.articleId}><header><strong>{group.title}</strong><span>{group.results.length}</span></header>{group.results.map((result) => <button className="search-result" key={result.id} onClick={() => openSearchResult(result)}><span>{searchResultKindLabel(result.kind, t)}</span><small>{result.detail}</small><p>{renderSearchHighlightedText(result.snippet, query, `search-${result.id}`)}</p></button>)}</section>)}
+                </div>
+            )}
+            {hasMoreResults && <button className="secondary-button search-load-more" onClick={() => setResultLimit((current) => current + 30)}>{t(`Show 30 more of ${results.length}`, `再显示 30 条，共 ${results.length} 条`)}</button>}
+          </>
         )}
-        {hasMoreResults && <button className="secondary-button search-load-more" onClick={() => setResultLimit((current) => current + 30)}>{t(`Show 30 more of ${results.length}`, `再显示 30 条，共 ${results.length} 条`)}</button>}
       </section>
     </aside>
   )
