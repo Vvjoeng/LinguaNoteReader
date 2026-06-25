@@ -689,9 +689,11 @@ span.notebook-chip {
 }
 
 .folder-manager-confirm-button {
-  background: #e8c8c9;
-  color: #6f4949;
-  box-shadow: inset 0 0 0 1px rgba(161, 94, 94, 0.13);
+  background: #7f9d75;
+  color: #fffdf8;
+  box-shadow:
+    inset 0 0 0 1px rgba(84, 114, 76, 0.18),
+    0 8px 18px rgba(85, 103, 83, 0.1);
 }
 
 .folder-manager-delete-button {

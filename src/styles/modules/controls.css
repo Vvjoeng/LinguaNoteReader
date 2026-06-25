@@ -415,7 +415,7 @@ label,
 .app-shell textarea,
 .app-shell select,
 .app-shell .notebook-actions select,
-.app-shell .notebook-actions input:not([type='color']),
+.app-shell .notebook-actions input,
 .app-shell .notebook-create-row select {
   border-radius: 8px;
 }

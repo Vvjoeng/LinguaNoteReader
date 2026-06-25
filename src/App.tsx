@@ -53,10 +53,13 @@ import './styles/modules/articles.css'
 import './styles/modules/article-editor.css'
 import './styles/modules/folder-editor.css'
 import './styles/modules/search.css'
+import './styles/modules/color-controls.css'
 import './styles/modules/notebooks.css'
 import './styles/modules/confirmation-modal.css'
 import './styles/modules/navigation.css'
+import { ColorHexField, normalizeHexColor } from './components/ColorHexField'
 import { ConfirmationModal } from './components/ConfirmationModal'
+import { NoteTagCreateDrawer } from './components/NoteTagCreateDrawer'
 import { createId, defaultChineseInterfaceFontFamily, defaultEnglishInterfaceFontFamily, ensureSeedData, db, getArticleBundle, nowIso } from './lib/db'
 import { parseArticleText, saveParsedArticle } from './lib/articleService'
 import { deleteAnnotation, saveAnnotationDraft, updateAnnotation } from './lib/annotationService'
@@ -133,55 +136,6 @@ function defaultInterfaceFontForLanguage(language: AppSettings['language']) {
   return language === 'zh-CN' ? defaultChineseInterfaceFontFamily : defaultEnglishInterfaceFontFamily
 }
 
-function normalizeHexColor(value: string) {
-  const trimmed = value.trim()
-  const withHash = trimmed.startsWith('#') ? trimmed : `#${trimmed}`
-  return /^#[0-9a-fA-F]{6}$/.test(withHash) ? withHash.toUpperCase() : undefined
-}
-
-function ColorHexField({
-  label,
-  value,
-  onChange,
-}: {
-  label: string
-  value: string
-  onChange: (value: string) => void
-}) {
-  const t = useUiText()
-  const [textValue, setTextValue] = useState(value.toUpperCase())
-
-  useEffect(() => {
-    setTextValue(value.toUpperCase())
-  }, [value])
-
-  const normalized = normalizeHexColor(textValue)
-  const isInvalid = textValue.trim().length > 0 && !normalized
-
-  return (
-    <label className="color-hex-field">
-      <span>{label}</span>
-      <div>
-        <input aria-label={`${label} ${t('color picker', '色块')}`} type="color" value={value} onChange={(event) => onChange(event.target.value.toUpperCase())} />
-        <input
-          aria-label={`${label} ${t('hex value', '色号')}`}
-          className={isInvalid ? 'invalid' : undefined}
-          value={textValue}
-          onBlur={() => normalized ? setTextValue(normalized) : setTextValue(value.toUpperCase())}
-          onChange={(event) => {
-            const nextText = event.target.value
-            setTextValue(nextText)
-            const nextColor = normalizeHexColor(nextText)
-            if (nextColor) onChange(nextColor)
-          }}
-          placeholder="#F0D2D3"
-        />
-      </div>
-      {isInvalid && <small>{t('Use a 6-digit hex color, for example #F0D2D3.', '请输入 6 位色号，例如 #F0D2D3。')}</small>}
-    </label>
-  )
-}
-
 type StorageSummary = {
   articles: number
   paragraphs: number
@@ -239,6 +193,7 @@ type NotebookIconId = typeof notebookIconCatalog[number]['id']
 
 const notebookColorPresets = ['#DCC7D8', '#E7C8C3', '#F0D8CF', '#C9DCCF', '#BFD6CC', '#BFD4DF', '#C9D1E6', '#D8D8B8'] as const
 const folderColorPresets = ['#D9BEB9', '#BCCBD3', '#BCD3CD', '#C9C1D8', '#D7D0A5', '#C9B8A8', '#B8C5A7', '#D8C6D4'] as const
+const noteTagColorPresets = ['#D8C4E8', '#F0CFE9', '#F4D6D1', '#DCE7D1', '#CFE2D7', '#C9D8E4', '#D8D1E8', '#E4D8C9'] as const
 const folderCoverStyles: Array<{ id: NonNullable<Folder['coverStyle']>; label: [string, string] }> = [
   { id: 'spine', label: ['Book spine', '书脊'] },
   { id: 'label', label: ['Paper label', '纸签'] },
@@ -1274,22 +1229,7 @@ function FolderManagerDrawer({
               <strong>{t('Cover color', '封面颜色')}</strong>
             </div>
             <div className="folder-editor-color-board">
-              <label className="folder-editor-color-field">
-                <span className="folder-editor-current-color" style={{ background: normalizedNewFolderColor }} />
-                <span className="folder-editor-color-copy">
-                  <strong>{t('Cover color', '封面颜色')}</strong>
-                  <input
-                    aria-label={t('Cover color hex value', '封面颜色色号')}
-                    value={newFolderColor.toUpperCase()}
-                    onChange={(event) => {
-                      const nextValue = event.target.value.toUpperCase()
-                      setNewFolderColor(nextValue)
-                    }}
-                    onBlur={() => setNewFolderColor(normalizedNewFolderColor)}
-                  />
-                </span>
-                <input type="color" value={normalizedNewFolderColor} onChange={(event) => setNewFolderColor(event.target.value.toUpperCase())} />
-              </label>
+              <ColorHexField label={t('Cover color', '封面颜色')} value={newFolderColor} onChange={setNewFolderColor} />
               <div className="folder-cover-style-row folder-editor-style-row" aria-label={t('Cover style', '封面样式')}>
                 {folderCoverStyles.map((style) => (
                   <button className={newFolderCoverStyle === style.id ? 'active' : ''} key={style.id} onClick={() => setNewFolderCoverStyle(style.id)}>
@@ -1817,6 +1757,8 @@ function ParsePreview({ draft, onBack, onSaved }: { draft: ParsedArticle; onBack
   const [status, setStatus] = useState('')
   const [history, setHistory] = useState<ParsedArticle[]>([])
   const [showSaveConfirm, setShowSaveConfirm] = useState(false)
+  const [isParseMoreOpen, setIsParseMoreOpen] = useState(false)
+  const parseMoreRef = useRef<HTMLDivElement | null>(null)
   const previewMetrics = useMemo(() => getParsedDraftMetrics(localDraft), [localDraft])
   const selectedFolder = folders.find((folder) => folder.id === (localDraft.folderId || 'folder_unfiled'))
   const selectedTags = tags.filter((tag) => localDraft.tagIds.includes(tag.id))
@@ -1834,6 +1776,15 @@ function ParsePreview({ draft, onBack, onSaved }: { draft: ParsedArticle; onBack
   useEffect(() => {
     void loadPreviewOptions()
   }, [loadPreviewOptions])
+
+  useEffect(() => {
+    if (!isParseMoreOpen) return undefined
+    function closeParseMore(event: MouseEvent) {
+      if (!parseMoreRef.current?.contains(event.target as Node)) setIsParseMoreOpen(false)
+    }
+    document.addEventListener('mousedown', closeParseMore)
+    return () => document.removeEventListener('mousedown', closeParseMore)
+  }, [isParseMoreOpen])
 
   function applyDraftChange(updater: (current: ParsedArticle) => ParsedArticle, message?: string) {
     setLocalDraft((current) => {
@@ -1951,10 +1902,12 @@ function ParsePreview({ draft, onBack, onSaved }: { draft: ParsedArticle; onBack
 
   function collapseAllParagraphs() {
     setExpanded(null)
+    setIsParseMoreOpen(false)
   }
 
   function expandFirstParagraph() {
     setExpanded(localDraft.paragraphs[0]?.id ?? null)
+    setIsParseMoreOpen(false)
   }
 
   function toggleTag(tagId: string) {
@@ -2006,18 +1959,36 @@ function ParsePreview({ draft, onBack, onSaved }: { draft: ParsedArticle; onBack
       </header>
       <div className="form-stack">
         <section className="parse-workbench-card">
-          <div className="parse-workbench-summary">
-            <div><strong>{previewMetrics.paragraphs}</strong><span>{t('paragraphs', '段落')}</span></div>
-            <div><strong>{previewMetrics.words}</strong><span>{t('words', '词/字')}</span></div>
-            <div><strong>{previewMetrics.emptyParagraphs}</strong><span>{t('empty', '空段')}</span></div>
+          <div className="parse-workbench-header">
+            <div>
+              <strong>{t('Parse check', '解析检查')}</strong>
+              <span>{t('Clean and verify before saving', '保存前清理并确认')}</span>
+            </div>
+            <button className="parse-undo-button" onClick={undoLastDraftChange} disabled={!history.length}>
+              {t('Undo', '撤回')}
+            </button>
+          </div>
+          <div className="parse-workbench-summary" aria-label={t('Parse summary', '解析摘要')}>
+            <div><span>{t('paragraphs', '段落')}</span><strong>{previewMetrics.paragraphs}</strong></div>
+            <div><span>{t('words', '词/字')}</span><strong>{previewMetrics.words}</strong></div>
+            <div className={previewMetrics.emptyParagraphs ? 'has-warning' : 'is-clean'}><span>{t('empty', '空段')}</span><strong>{previewMetrics.emptyParagraphs || t('None', '无')}</strong></div>
           </div>
           <div className="parse-tool-row">
-            <button className="secondary-button" onClick={undoLastDraftChange} disabled={!history.length}>{t('Undo', '撤回')}</button>
             <button className="secondary-button" onClick={trimAllParagraphs}>{t('Clean spacing', '整理空格')}</button>
             <button className="secondary-button" onClick={removeEmptyParagraphs}>{t('Remove empty', '移除空段')}</button>
             <button className="secondary-button" onClick={splitAllParagraphs}>{t('Split all', '批量拆分')}</button>
-            <button className="secondary-button" onClick={collapseAllParagraphs}>{t('Collapse all', '全部收起')}</button>
-            <button className="secondary-button" onClick={expandFirstParagraph}>{t('Open first', '展开首段')}</button>
+            <div className="parse-more-menu" ref={parseMoreRef}>
+              <button className="secondary-button" onClick={() => setIsParseMoreOpen((open) => !open)} aria-expanded={isParseMoreOpen}>
+                {t('More actions', '更多处理')}
+                <MoreHorizontal />
+              </button>
+              {isParseMoreOpen && (
+                <div className="parse-more-popover">
+                  <button onClick={collapseAllParagraphs}>{t('Collapse all', '全部收起')}</button>
+                  <button onClick={expandFirstParagraph}>{t('Open first', '展开首段')}</button>
+                </div>
+              )}
+            </div>
           </div>
         </section>
         <label><span>{t('Title', '标题')}</span><input value={localDraft.title} onChange={(event) => setLocalDraft({ ...localDraft, title: event.target.value })} /></label>
@@ -2033,8 +2004,7 @@ function ParsePreview({ draft, onBack, onSaved }: { draft: ParsedArticle; onBack
           <h2>{t('Article Tags', '文章标签')}</h2>
           <div className="tag-create-inline">
             <input aria-label={t('New preview article tag', '新预览文章标签')} placeholder={t('New article tag', '新文章标签')} value={newTagName} onChange={(event) => setNewTagName(event.target.value)} />
-            <input aria-label={t('New article tag color', '新文章标签颜色')} type="color" value={normalizeHexColor(newTagColor) ?? '#CFA7AE'} onChange={(event) => setNewTagColor(event.target.value.toUpperCase())} />
-            <input aria-label={t('New article tag hex color', '新文章标签色号')} value={newTagColor} onChange={(event) => setNewTagColor(event.target.value)} onBlur={() => setNewTagColor(normalizeHexColor(newTagColor) ?? '#CFA7AE')} placeholder="#CFA7AE" />
+            <ColorHexField label={t('New article tag color', '新文章标签颜色')} value={newTagColor} onChange={setNewTagColor} />
             <button className="mini-icon-button" onClick={createPreviewTag} aria-label={t('Create preview article tag', '创建预览文章标签')}><Plus /></button>
           </div>
           {tags.length > 0 && (
@@ -2878,7 +2848,7 @@ function ArticleDetailsPage({ articleId, onBack }: { articleId: string; onBack: 
           <h2>{t('Article Tags', '文章标签')}</h2>
           <div className="tag-inline-create-row">
             <input aria-label={t('New article tag name', '新文章标签名称')} placeholder={t('New article tag', '新文章标签')} value={newArticleTagName} onChange={(event) => setNewArticleTagName(event.target.value)} />
-            <input aria-label={t('New article tag color', '新文章标签颜色')} type="color" value={newArticleTagColor} onChange={(event) => setNewArticleTagColor(event.target.value)} />
+            <ColorHexField label={t('New article tag color', '新文章标签颜色')} value={newArticleTagColor} onChange={setNewArticleTagColor} />
             <button className="mini-icon-button" aria-label={t('Add article tag', '添加文章标签')} onClick={() => void createArticleTag()}><Plus /></button>
           </div>
           {tags.length === 0 ? (
@@ -3099,7 +3069,7 @@ function ArticleTagsDrawer({
 
         <div className="tag-inline-create-row">
           <input aria-label={t('New article tag name', '新文章标签名称')} placeholder={t('New article tag', '新文章标签')} value={newTagName} onChange={(event) => setNewTagName(event.target.value)} />
-          <input aria-label={t('New article tag color', '新文章标签颜色')} type="color" value={newTagColor} onChange={(event) => setNewTagColor(event.target.value)} />
+          <ColorHexField label={t('New article tag color', '新文章标签颜色')} value={newTagColor} onChange={setNewTagColor} />
           <button className="mini-icon-button" aria-label={t('Add article tag', '添加文章标签')} onClick={() => void createTag()}><Plus /></button>
         </div>
 
@@ -3997,7 +3967,9 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
   const [tags, setTags] = useState<Tag[]>([])
   const [editingNote, setEditingNote] = useState<Note | null>(null)
   const [editingNotebook, setEditingNotebook] = useState<Notebook | null>(null)
+  const [editingNoteTag, setEditingNoteTag] = useState<Tag | null>(null)
   const [pendingDeleteNotebook, setPendingDeleteNotebook] = useState<Notebook | null>(null)
+  const [pendingDeleteNoteTag, setPendingDeleteNoteTag] = useState<Tag | null>(null)
   const [openNotebookMenuId, setOpenNotebookMenuId] = useState<string | null>(null)
   const [isNotebookComposerOpen, setIsNotebookComposerOpen] = useState(false)
   const [newNotebookName, setNewNotebookName] = useState('')
@@ -4006,6 +3978,7 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
   const [newNotebookInitials, setNewNotebookInitials] = useState('')
   const [newNoteTagName, setNewNoteTagName] = useState('')
   const [newNoteTagColor, setNewNoteTagColor] = useState('#C9DCCF')
+  const [isNoteTagCreateOpen, setIsNoteTagCreateOpen] = useState(false)
   const [exportStatus, setExportStatus] = useState('')
   const [isExportConfirmOpen, setIsExportConfirmOpen] = useState(false)
 
@@ -4142,7 +4115,15 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
       updatedAt: timestamp,
     })
     setNewNoteTagName('')
+    setNewNoteTagColor('#C9DCCF')
+    setIsNoteTagCreateOpen(false)
     await loadReviewData()
+  }
+
+  function closeNoteTagCreator() {
+    setNewNoteTagName('')
+    setNewNoteTagColor('#C9DCCF')
+    setIsNoteTagCreateOpen(false)
   }
 
   function cancelNotebookComposer() {
@@ -4173,6 +4154,40 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
     await loadReviewData()
   }
 
+  async function updateNoteTag(tag: Tag, patch: Partial<Pick<Tag, 'name' | 'colorHex'>>) {
+    await db.tags.update(tag.id, {
+      ...patch,
+      updatedAt: nowIso(),
+    })
+    await loadReviewData()
+  }
+
+  async function deleteNoteTag(tag: Tag) {
+    const timestamp = nowIso()
+    const [articleRows, noteRows] = await Promise.all([db.articles.toArray(), db.notes.toArray()])
+    await db.transaction('rw', db.tags, db.articles, db.notes, async () => {
+      await db.tags.update(tag.id, { deletedAt: timestamp, updatedAt: timestamp })
+      await Promise.all([
+        ...articleRows
+          .filter((article) => article.tagIds.includes(tag.id))
+          .map((article) => db.articles.update(article.id, {
+            tagIds: article.tagIds.filter((tagId) => tagId !== tag.id),
+            updatedAt: timestamp,
+          })),
+        ...noteRows
+          .filter((note) => note.tagIds.includes(tag.id))
+          .map((note) => db.notes.update(note.id, {
+            tagIds: note.tagIds.filter((tagId) => tagId !== tag.id),
+            updatedAt: timestamp,
+          })),
+      ])
+    })
+    if (selectedNoteTagId === tag.id) setSelectedNoteTagId(null)
+    if (editingNoteTag?.id === tag.id) setEditingNoteTag(null)
+    if (pendingDeleteNoteTag?.id === tag.id) setPendingDeleteNoteTag(null)
+    await loadReviewData()
+  }
+
   async function exportCurrentNotes() {
     try {
       const titleParts = [selectedNotebook ? notebookDisplayName(selectedNotebook, t) : undefined, selectedNoteTag?.name, normalizedNoteSearch ? `${t('Search', '搜索')} ${noteSearchQuery.trim()}` : undefined].filter(Boolean)
@@ -4196,6 +4211,40 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
         ? t('Search', '搜索') + '：' + noteSearchQuery.trim()
         : t('All Notes', '全部笔记')
 
+  function renderFilteredNoteList(emptyTitle: string, emptyText: string) {
+    return filteredNotes.length ? (
+      <div className="note-list">
+        {filteredNotes.map((note) => (
+          <NoteCard
+            key={note.id}
+            note={note}
+            article={note.articleId ? articleById.get(note.articleId) : undefined}
+            notebooks={notebooksForNote(note.id)}
+            tags={tags.filter((tag) => note.tagIds.includes(tag.id))}
+            onOpen={() => setEditingNote(note)}
+            onOpenArticle={note.articleId ? () => openArticle(note.articleId as string) : undefined}
+            onFilterNotebook={(notebookId) => {
+              setMode('notebooks')
+              setSelectedNotebookId(notebookId)
+              setSelectedNoteTagId(null)
+            }}
+            onFilterTag={(tagId) => {
+              setMode('tags')
+              setSelectedNotebookId(null)
+              setSelectedNoteTagId(tagId)
+            }}
+          />
+        ))}
+      </div>
+    ) : (
+      <div className="empty-state notebook-detail-empty">
+        <NotebookTabs />
+        <strong>{emptyTitle}</strong>
+        <span>{emptyText}</span>
+      </div>
+    )
+  }
+
   const notebookComposerPanel = isNotebookComposerOpen ? (
     <section className="notebook-composer" aria-label={t('Create notebook', '创建笔记本')}>
       <div className="notebook-composer-preview">
@@ -4214,10 +4263,7 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
           <span>{t('Initials', '缩写')}</span>
           <input aria-label={t('Notebook initials', '笔记本缩写')} placeholder={t('ABC', '缩写')} value={newNotebookInitials} maxLength={3} onChange={(event) => setNewNotebookInitials(normalizeNotebookInitials(event.target.value))} />
         </label>
-        <label>
-          <span>{t('Custom color', '自定义颜色')}</span>
-          <input aria-label={t('New notebook color', '新笔记本颜色')} type="color" value={newNotebookColor} onChange={(event) => setNewNotebookColor(event.target.value)} />
-        </label>
+        <ColorHexField label={t('Custom color', '自定义颜色')} value={newNotebookColor} onChange={setNewNotebookColor} />
       </div>
       <div className="notebook-icon-grid" role="list" aria-label={t('Notebook icon presets', '笔记本图标预设')}>
         {notebookIconCatalog.map((option) => {
@@ -4244,6 +4290,138 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
     </section>
   ) : null
 
+  function renderReviewOverlays() {
+    return (
+      <>
+        {editingNote && (
+          <NoteDetailDrawer
+            note={editingNote}
+            tags={tags}
+            notebooks={notebooks}
+            selectedNotebookIds={noteLinks.filter((link) => link.noteId === editingNote.id).map((link) => link.notebookId)}
+            onClose={() => setEditingNote(null)}
+            onChanged={async () => {
+              setEditingNote(null)
+              await loadReviewData()
+            }}
+          />
+        )}
+        {editingNotebook && (
+          <NotebookVisualEditor
+            notebook={editingNotebook}
+            noteCount={notebookCounts.get(editingNotebook.id) || 0}
+            onClose={() => setEditingNotebook(null)}
+            onSaved={async () => {
+              setEditingNotebook(null)
+              await loadReviewData()
+            }}
+            onDeleted={async () => {
+              if (selectedNotebookId === editingNotebook.id) setSelectedNotebookId(null)
+              setEditingNotebook(null)
+              await loadReviewData()
+            }}
+          />
+        )}
+        {pendingDeleteNotebook && (
+          <NotebookDeleteConfirmationDrawer
+            notebook={pendingDeleteNotebook}
+            noteCount={notebookCounts.get(pendingDeleteNotebook.id) || 0}
+            onClose={() => setPendingDeleteNotebook(null)}
+            onConfirm={() => void deleteNotebook(pendingDeleteNotebook)}
+          />
+        )}
+        {editingNoteTag && (
+          <NoteTagVisualEditor
+            tag={editingNoteTag}
+            noteCount={noteTagCounts.get(editingNoteTag.id) || 0}
+            onClose={() => setEditingNoteTag(null)}
+            onSaved={async (patch) => {
+              await updateNoteTag(editingNoteTag, patch)
+              setEditingNoteTag(null)
+            }}
+            onDelete={() => {
+              setPendingDeleteNoteTag(editingNoteTag)
+              setEditingNoteTag(null)
+            }}
+          />
+        )}
+        {pendingDeleteNoteTag && (
+          <NoteTagDeleteConfirmation
+            tag={pendingDeleteNoteTag}
+            noteCount={noteTagCounts.get(pendingDeleteNoteTag.id) || 0}
+            onClose={() => setPendingDeleteNoteTag(null)}
+            onConfirm={() => void deleteNoteTag(pendingDeleteNoteTag)}
+          />
+        )}
+        {isExportConfirmOpen && (
+          <NotesExportConfirmationDrawer
+            noteCount={filteredNotes.length}
+            scopeLabel={exportScopeLabel}
+            onClose={() => setIsExportConfirmOpen(false)}
+            onConfirm={() => {
+              setIsExportConfirmOpen(false)
+              void exportCurrentNotes()
+            }}
+          />
+        )}
+      </>
+    )
+  }
+
+  if (mode === 'notebooks' && selectedNotebook) {
+    return (
+      <section className="review-page notebook-detail-page notebook-detail-screen" style={{ '--notebook-color': selectedNotebook.colorHex || '#D9BEB9' } as CSSProperties}>
+        <header className="folder-articles-header notebook-detail-header">
+          <button className="folder-back-button" onClick={() => setSelectedNotebookId(null)}>
+            <ChevronLeft />
+            <span>{t('Notebooks', '笔记本')}</span>
+          </button>
+          <button className="icon-button" aria-label={t('Export notes markdown', '导出笔记 Markdown')} onClick={() => setIsExportConfirmOpen(true)}>
+            <Download />
+          </button>
+        </header>
+        <div className="folder-articles-title notebook-detail-title">
+          <span className="eyebrow">{t('Current notebook', '当前笔记本')}</span>
+          <h1>{notebookDisplayName(selectedNotebook, t)}</h1>
+          <p>{notebookCounts.get(selectedNotebook.id) || 0} {t('notes', '条笔记')}</p>
+          <button className="notebook-detail-edit-button" onClick={() => setEditingNotebook(selectedNotebook)} aria-label={t('Edit notebook', '编辑笔记本')}>
+            <Pencil />
+          </button>
+        </div>
+        {exportStatus && <p className="hint export-status">{exportStatus}</p>}
+        {renderFilteredNoteList(t('No notes in this notebook', '这个笔记本还没有笔记'), t('Add notes to this notebook from the note editor.', '可以在笔记编辑器中把笔记加入这个笔记本。'))}
+        {renderReviewOverlays()}
+      </section>
+    )
+  }
+
+  if (mode === 'tags' && selectedNoteTag) {
+    return (
+      <section className="review-page note-tag-detail-page note-tag-detail-screen" style={{ '--tag-color': selectedNoteTag.colorHex } as CSSProperties}>
+        <header className="folder-articles-header notebook-detail-header">
+          <button className="folder-back-button" onClick={() => setSelectedNoteTagId(null)}>
+            <ChevronLeft />
+            <span>{t('Tags', '标签')}</span>
+          </button>
+          <button className="icon-button" aria-label={t('Export notes markdown', '导出笔记 Markdown')} onClick={() => setIsExportConfirmOpen(true)}>
+            <Download />
+          </button>
+        </header>
+        <div className="folder-articles-title notebook-detail-title note-tag-detail-title">
+          <span className="eyebrow">{t('Current tag', '当前标签')}</span>
+          <h1>{selectedNoteTag.name}</h1>
+          <p>{noteTagCounts.get(selectedNoteTag.id) || 0} {t('notes', '条笔记')}</p>
+          <button className="notebook-detail-edit-button" onClick={() => setEditingNoteTag(selectedNoteTag)} aria-label={t('Edit tag', '编辑标签')}>
+            <Pencil />
+          </button>
+        </div>
+        {exportStatus && <p className="hint export-status">{exportStatus}</p>}
+        {renderFilteredNoteList(t('No notes in this tag', '这个标签还没有笔记'), t('Add note tags from the note editor.', '可以在笔记编辑器中添加笔记标签。'))}
+        {renderReviewOverlays()}
+      </section>
+    )
+  }
+
   return (
     <section className="review-page">
       <header className="page-header">
@@ -4259,20 +4437,6 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
         <button className={mode === 'notebooks' ? 'active' : ''} onClick={() => setMode('notebooks')}>{t('Notebooks', '笔记本')}</button>
         <button className={mode === 'tags' ? 'active' : ''} onClick={() => { setMode('tags'); setSelectedNotebookId(null) }}>{t('Tags', '标签')}</button>
       </div>
-      {mode === 'tags' && (
-        <section className="note-tag-composer" aria-label={t('Create note tag', '创建笔记标签')}>
-          <div className="note-tag-composer-preview" style={{ '--tag-color': normalizeHexColor(newNoteTagColor) || '#C9DCCF' } as CSSProperties}>
-            <span />
-            <div>
-              <strong>{newNoteTagName.trim() || t('New note tag', '新笔记标签')}</strong>
-              <small>{t('Note tag', '笔记标签')}</small>
-            </div>
-          </div>
-          <input aria-label={t('New note tag name', '新笔记标签名称')} placeholder={t('New note tag', '新笔记标签')} value={newNoteTagName} onChange={(event) => setNewNoteTagName(event.target.value)} />
-          <ColorHexField label={t('New note tag color', '新笔记标签颜色')} value={newNoteTagColor} onChange={setNewNoteTagColor} />
-          <button className="primary-button" disabled={!newNoteTagName.trim() || !normalizeHexColor(newNoteTagColor)} onClick={() => void createNoteTagFromShelf()} aria-label={t('Create note tag', '创建笔记标签')}><Plus /></button>
-        </section>
-      )}
       {mode !== 'notebooks' && <div className="note-review-controls">
         <button className={favoriteOnly ? 'note-filter-button active' : 'note-filter-button'} onClick={() => setFavoriteOnly(!favoriteOnly)}>
           <Star className={favoriteOnly ? 'tiny-icon fill' : 'tiny-icon'} /> {t('Favorites', '收藏')}
@@ -4310,7 +4474,6 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
           {normalizedNoteSearch && <button onClick={() => setNoteSearchQuery('')}>{t('Search', '搜索')}：{noteSearchQuery.trim()}<X /></button>}
         </div>
       )}
-
       {mode === 'all' && (filteredNotes.length ? (
         <>
           <div className="section-title note-results-title">
@@ -4318,24 +4481,7 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
               ? t('Recent notes', '最近笔记')
               : t('Filtered notes', '筛选结果')}
           </div>
-          <div className="note-list">
-            {filteredNotes.map((note) => (
-              <NoteCard
-                key={note.id}
-                note={note}
-                article={note.articleId ? articleById.get(note.articleId) : undefined}
-                notebooks={notebooksForNote(note.id)}
-                tags={tags.filter((tag) => note.tagIds.includes(tag.id))}
-                onOpen={() => setEditingNote(note)}
-                onOpenArticle={note.articleId ? () => openArticle(note.articleId as string) : undefined}
-                onFilterNotebook={(notebookId) => {
-                  setMode('notebooks')
-                  setSelectedNotebookId(notebookId)
-                }}
-                onFilterTag={setSelectedNoteTagId}
-              />
-            ))}
-          </div>
+          {renderFilteredNoteList(t('No notes match this filter', '没有符合此筛选条件的笔记'), t('Clear the active filter/search or save more excerpts.', '清除筛选或搜索条件，或保存更多摘录。'))}
         </>
       ) : (
         <div className="empty-state">
@@ -4345,7 +4491,7 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
         </div>
       ))}
 
-      {mode === 'notebooks' && (
+      {mode === 'notebooks' && !selectedNotebook && (
         <>
           <section className="notebook-shelf-hero" aria-label={t('Notebook shelf', '笔记本书架')}>
             <div className="notebook-shelf-visual" aria-hidden="true">
@@ -4380,7 +4526,7 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
                     <span />
                     <span />
                   </span>
-                  <button className="notebook-row-main" onClick={() => setSelectedNotebookId(selectedNotebookId === notebook.id ? null : notebook.id)}>
+                  <button className="notebook-row-main" onClick={() => setSelectedNotebookId(notebook.id)}>
                     <span className="notebook-cover-content">
                       <strong>{notebookName}</strong>
                       <p>{notebookDisplayDescription(notebook, t) || t('No description', '暂无描述')}</p>
@@ -4417,9 +4563,23 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
         </>
       )}
 
-      {mode === 'tags' && (
+      {mode === 'tags' && !selectedNoteTag && (
         <>
-          <div className="section-title notebook-results-title">{t('Note tags', '笔记标签')}</div>
+          <section className="note-tag-index-hero" aria-label={t('Tag index', '标签索引')}>
+            <div className="note-tag-index-visual" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </div>
+            <div className="note-tag-index-heading">
+              <span>{t('Tag index', '标签索引')}</span>
+              <strong>{t('My tags', '我的标签')}</strong>
+            </div>
+            <button className="note-tag-index-create" onClick={() => setIsNoteTagCreateOpen(true)}>
+              <Plus />
+              <span>{t('Create tag', '新建标签')}</span>
+            </button>
+          </section>
           {tags.length === 0 ? (
             <div className="empty-state note-tag-empty">
               <Tags />
@@ -4430,66 +4590,35 @@ function Notebooks({ openArticle }: { openArticle: (articleId: string) => void }
             <div className="note-tag-shelf-list">
               {tags.map((tag) => (
                 <article className="note-tag-shelf-card" key={tag.id} style={{ '--tag-color': tag.colorHex } as CSSProperties}>
-                  <button className="note-tag-shelf-main" onClick={() => { setMode('all'); setSelectedNoteTagId(tag.id) }}>
+                  <button className="note-tag-shelf-main" onClick={() => setSelectedNoteTagId(tag.id)}>
                     <span className="note-tag-shelf-dot" />
                     <span>
                       <strong>{tag.name}</strong>
                       <small>{noteTagCounts.get(tag.id) || 0} {t('notes', '条笔记')}</small>
                     </span>
                   </button>
-                  <span className="count-pill">{noteTagCounts.get(tag.id) || 0}</span>
+                  <button className="note-tag-edit-button" onClick={() => setEditingNoteTag(tag)} aria-label={`${t('Edit tag', '编辑标签')} ${tag.name}`}>
+                    <Pencil />
+                  </button>
+                  <span className="count-pill"><strong>{noteTagCounts.get(tag.id) || 0}</strong><small>{t('notes', '条笔记')}</small></span>
+                  <ChevronRight className="note-tag-arrow" />
                 </article>
               ))}
             </div>
           )}
         </>
       )}
-      {editingNote && (
-        <NoteDetailDrawer
-          note={editingNote}
-          tags={tags}
-          notebooks={notebooks}
-          selectedNotebookIds={noteLinks.filter((link) => link.noteId === editingNote.id).map((link) => link.notebookId)}
-          onClose={() => setEditingNote(null)}
-          onChanged={async () => {
-            setEditingNote(null)
-            await loadReviewData()
-          }}
-        />
-      )}
-      {editingNotebook && (
-        <NotebookVisualEditor
-          notebook={editingNotebook}
-          noteCount={notebookCounts.get(editingNotebook.id) || 0}
-          onClose={() => setEditingNotebook(null)}
-          onSaved={async () => {
-            setEditingNotebook(null)
-            await loadReviewData()
-          }}
-          onDeleted={async () => {
-            if (selectedNotebookId === editingNotebook.id) setSelectedNotebookId(null)
-            setEditingNotebook(null)
-            await loadReviewData()
-          }}
-        />
-      )}
-      {pendingDeleteNotebook && (
-        <NotebookDeleteConfirmationDrawer
-          notebook={pendingDeleteNotebook}
-          noteCount={notebookCounts.get(pendingDeleteNotebook.id) || 0}
-          onClose={() => setPendingDeleteNotebook(null)}
-          onConfirm={() => void deleteNotebook(pendingDeleteNotebook)}
-        />
-      )}
-      {isExportConfirmOpen && (
-        <NotesExportConfirmationDrawer
-          noteCount={filteredNotes.length}
-          scopeLabel={exportScopeLabel}
-          onClose={() => setIsExportConfirmOpen(false)}
-          onConfirm={() => {
-            setIsExportConfirmOpen(false)
-            void exportCurrentNotes()
-          }}
+      {renderReviewOverlays()}
+      {isNoteTagCreateOpen && (
+        <NoteTagCreateDrawer
+          name={newNoteTagName}
+          color={newNoteTagColor}
+          presets={noteTagColorPresets}
+          t={t}
+          onNameChange={setNewNoteTagName}
+          onColorChange={setNewNoteTagColor}
+          onClose={closeNoteTagCreator}
+          onCreate={() => void createNoteTagFromShelf()}
         />
       )}
     </section>
@@ -4520,6 +4649,84 @@ function NotebookDeleteConfirmationDrawer({
     >
       <strong>{notebookDisplayName(notebook, t)}</strong>
       <p>{noteCount} {t('notes will remain in All Notes.', '条笔记会保留在全部笔记中。')}</p>
+    </ConfirmationModal>
+  )
+}
+
+function NoteTagVisualEditor({
+  tag,
+  noteCount,
+  onClose,
+  onSaved,
+  onDelete,
+}: {
+  tag: Tag
+  noteCount: number
+  onClose: () => void
+  onSaved: (patch: Pick<Tag, 'name' | 'colorHex'>) => void
+  onDelete: () => void
+}) {
+  const t = useUiText()
+  const [name, setName] = useState(tag.name)
+  const [colorHex, setColorHex] = useState(tag.colorHex)
+  const normalizedColor = normalizeHexColor(colorHex)
+  const canSave = Boolean(name.trim() && normalizedColor)
+
+  return (
+    <aside className="drawer-backdrop">
+      <section className="note-drawer note-tag-visual-editor" aria-label={t('Edit note tag', '编辑笔记标签')}>
+        <header className="drawer-header">
+          <div>
+            <span className="drawer-handle" />
+            <strong>{t('Edit tag', '编辑标签')}</strong>
+          </div>
+          <button className="icon-button" onClick={onClose} aria-label={t('Close', '关闭')}><X /></button>
+        </header>
+        <div className="note-tag-editor-preview" style={{ '--tag-color': normalizedColor || tag.colorHex } as CSSProperties}>
+          <span />
+          <div>
+            <strong>{name.trim() || tag.name}</strong>
+            <small>{noteCount} {t('notes', '条笔记')}</small>
+          </div>
+        </div>
+        <label className="note-tag-editor-field">
+          <span>{t('Name', '名称')}</span>
+          <input value={name} onChange={(event) => setName(event.target.value)} />
+        </label>
+        <ColorHexField label={t('Tag color', '标签颜色')} value={colorHex} onChange={setColorHex} />
+        <div className="notebook-editor-actions">
+          <button className="danger-action-button" onClick={onDelete}>{t('Delete', '删除')}</button>
+          <button className="primary-button" disabled={!canSave} onClick={() => normalizedColor && onSaved({ name: name.trim(), colorHex: normalizedColor })}>{t('Save', '保存')}</button>
+        </div>
+      </section>
+    </aside>
+  )
+}
+
+function NoteTagDeleteConfirmation({
+  tag,
+  noteCount,
+  onClose,
+  onConfirm,
+}: {
+  tag: Tag
+  noteCount: number
+  onClose: () => void
+  onConfirm: () => void
+}) {
+  const t = useUiText()
+  return (
+    <ConfirmationModal
+      title={t('Delete tag?', '删除标签？')}
+      description={t('This tag will be removed from notes.', '这个标签会从笔记中移除。')}
+      cancelLabel={t('Cancel', '取消')}
+      confirmLabel={t('Confirm', '确认')}
+      icon={<Trash2 />}
+      onCancel={onClose}
+      onConfirm={onConfirm}
+    >
+      <strong>{tag.name}</strong>
+      <p>{noteCount} {t('notes use this tag.', '条笔记使用这个标签。')}</p>
     </ConfirmationModal>
   )
 }
@@ -4656,10 +4863,7 @@ function NotebookVisualEditor({
             <span>{t('Initials', '缩写')}</span>
             <input value={initials} maxLength={3} onChange={(event) => setInitials(normalizeNotebookInitials(event.target.value))} />
           </label>
-          <label>
-            <span>{t('Custom color', '自定义颜色')}</span>
-            <input type="color" value={colorHex} onChange={(event) => setColorHex(event.target.value)} />
-          </label>
+          <ColorHexField label={t('Custom color', '自定义颜色')} value={colorHex} onChange={setColorHex} />
         </div>
 
         <div className="notebook-icon-grid" role="list" aria-label={t('Notebook icon presets', '笔记本图标预设')}>
@@ -4689,8 +4893,8 @@ function NotebookVisualEditor({
 
         {error && <p className="drawer-error">{error}</p>}
         <div className="notebook-editor-actions">
-          <button className="primary-button" onClick={save}>{t('Save notebook', '保存笔记本')}</button>
           <button className="danger-action-button" onClick={remove}>{t('Delete', '删除')}</button>
+          <button className="primary-button" onClick={save}>{t('Save notebook', '保存笔记本')}</button>
         </div>
       </section>
     </aside>
